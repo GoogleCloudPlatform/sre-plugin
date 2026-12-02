@@ -95,7 +95,7 @@ def generate_sparkline(vals, num_bins=16):
     shape_str = "".join([chars[i] for i in normalized])
     return f"|{shape_str}|"
 
-def main():
+def parse_args():
     epilog_text = """
 Ready-to-use Examples (just change <PROJECT_ID>):
 
@@ -128,66 +128,52 @@ Ready-to-use Examples (just change <PROJECT_ID>):
     arg_parser.add_argument("--align_seconds", type=int, help="Bucket size in seconds for data aggregation (e.g., 3600 for 1 hour). If omitted, fetches raw data.")
     arg_parser.add_argument("--aligner", default="ALIGN_MEAN", help="How to aggregate data in the bucket (e.g., ALIGN_MEAN, ALIGN_MAX, ALIGN_SUM, ALIGN_RATE, ALIGN_PERCENTILE_99). Defaults to ALIGN_MEAN.")
     arg_parser.add_argument("--num_bins", type=int, default=16, help="Number of bins (characters) for the sparkline shape. Defaults to 16.")
-    
+
     if len(sys.argv) == 1:
         arg_parser.print_help()
         sys.exit(1)
 
-    args = arg_parser.parse_args()
-    
-    # Process comma-separated metric names
-    metric_names_list = [m.strip() for m in args.metric_names.split(",") if m.strip()]
+    return arg_parser.parse_args()
 
-    # Determine time window
-    now = datetime.now(timezone.utc)
-    end_time = parse_time(args.end_time, now)
-    start_time = parse_time(args.start_time, end_time - timedelta(hours=1))
 
-    # Build the Monitoring client
-    try:
-        credentials, project = google.auth.default()
-        client = monitoring_v3.MetricServiceClient(credentials=credentials)
-    except Exception as e:
-        print(f"Failed to authenticate with GCP: {e}", file=sys.stderr)
-        sys.exit(1)
+def _extract_point_value(point):
+    """Extracts the scalar value from a Monitoring TimeSeries point."""
+    if "int64_value" in point.value:
+        return point.value.int64_value
+    if "double_value" in point.value:
+        return point.value.double_value
+    if "bool_value" in point.value:
+        return point.value.bool_value
+    if "string_value" in point.value:
+        return point.value.string_value
+    if "distribution_value" in point.value:
+        return point.value.distribution_value.mean
+    return None
 
-    project_name = f"projects/{args.project}"
-    
-    # Prepare the time interval
-    interval = monitoring_v3.TimeInterval(
-        {
-            "end_time": end_time,
-            "start_time": start_time,
-        }
-    )
 
-    # Prepare optional aggregation
-    aggregation = None
-    if args.align_seconds:
-        try:
-            aligner_enum = getattr(monitoring_v3.Aggregation.Aligner, args.aligner.upper())
-        except AttributeError:
-            print(f"Warning: Invalid aligner '{args.aligner}'. Falling back to ALIGN_MEAN.", file=sys.stderr)
-            aligner_enum = monitoring_v3.Aggregation.Aligner.ALIGN_MEAN
-
-        aggregation = monitoring_v3.Aggregation(
-            {
-                "alignment_period": {"seconds": args.align_seconds},
-                "per_series_aligner": aligner_enum,
-            }
-        )
-
+def fetch_timeseries(
+    client,
+    project_name,
+    metric_names_list,
+    filter_expr,
+    start_time,
+    end_time,
+    interval,
+    aggregation,
+    num_bins,
+):
+    """Queries Cloud Monitoring for each metric and computes summary statistics."""
     all_data_points = []
     label_keys = set()
     stats_summary = {}
-    
+
     for metric_name in metric_names_list:
         filter_str = f'metric.type = "{metric_name}"'
-        if args.filter:
-            filter_str += f" AND {args.filter}"
+        if filter_expr:
+            filter_str += f" AND {filter_expr}"
         print(f"Querying {metric_name} with filter: {filter_str}", file=sys.stderr)
         print(f"Time range: {start_time.isoformat()} to {end_time.isoformat()}...", file=sys.stderr)
-        
+
         request_params = {
             "name": project_name,
             "filter": filter_str,
@@ -203,12 +189,9 @@ Ready-to-use Examples (just change <PROJECT_ID>):
             print(f"Error querying Cloud Monitoring API for {metric_name}: {e}", file=sys.stderr)
             continue
 
-        metric_values = []
         metric_points = []
 
-        # Process results
         for series in results:
-            # Extract resource and metric labels
             labels = {}
             if series.resource and series.resource.labels:
                 for k, v in series.resource.labels.items():
@@ -218,45 +201,30 @@ Ready-to-use Examples (just change <PROJECT_ID>):
                 for k, v in series.metric.labels.items():
                     labels[f"metric_{k}"] = v
                     label_keys.add(f"metric_{k}")
-                    
+
             for point in series.points:
-                # Value extraction
-                val = None
-                if "int64_value" in point.value:
-                    val = point.value.int64_value
-                elif "double_value" in point.value:
-                    val = point.value.double_value
-                elif "bool_value" in point.value:
-                    val = point.value.bool_value
-                elif "string_value" in point.value:
-                    val = point.value.string_value
-                elif "distribution_value" in point.value:
-                    val = point.value.distribution_value.mean # simplify dist to mean
-                    
+                val = _extract_point_value(point)
                 if val is not None:
                     ts = point.interval.start_time
                     pt_dict = {
                         "timestamp": ts.strftime('%Y-%m-%dT%H:%M:%S.%fZ'),
                         "metric_name": metric_name,
-                        "value": val
+                        "value": val,
                     }
                     pt_dict.update(labels)
                     metric_points.append(pt_dict)
-                    metric_values.append(val)
 
         if metric_points:
-            # Sort metric points chronologically first
             metric_points.sort(key=lambda x: x["timestamp"])
             all_data_points.extend(metric_points)
-            
-            # Extract values in chronological order
+
             vals = np.array([pt["value"] for pt in metric_points])
             min_idx = np.argmin(vals)
             max_idx = np.argmax(vals)
-            
+
             stats_summary[metric_name] = {
                 "count": len(vals),
-                "sparkline": generate_sparkline(vals, num_bins=args.num_bins),
+                "sparkline": generate_sparkline(vals, num_bins=num_bins),
                 "min": vals[min_idx],
                 "min_ts": metric_points[min_idx]["timestamp"],
                 "min_pos": get_position_label(min_idx, len(vals)),
@@ -264,65 +232,131 @@ Ready-to-use Examples (just change <PROJECT_ID>):
                 "max_ts": metric_points[max_idx]["timestamp"],
                 "max_pos": get_position_label(max_idx, len(vals)),
                 "avg": np.mean(vals),
-                "var": np.var(vals)
+                "var": np.var(vals),
             }
 
-    # Sort all data by timestamp for the CSV
     all_data_points.sort(key=lambda x: x["timestamp"])
+    return all_data_points, sorted(list(label_keys)), stats_summary
 
-    label_keys = sorted(list(label_keys))
+
+def write_csv(
+    output_path,
+    metric_names_list,
+    start_time,
+    end_time,
+    all_data_points,
+    label_keys,
+    stats_summary,
+):
+    """Writes timeseries rows and descriptive statistics headers to CSV."""
     headers = ["timestamp", "metric_name", "value"] + label_keys
 
-    print(f"Writing {len(all_data_points)} data points to {args.output}...", file=sys.stderr)
+    print(f"Writing {len(all_data_points)} data points to {output_path}...", file=sys.stderr)
 
-    with open(args.output, 'w', newline='') as csvfile:
-        # Write metadata headers
-        csvfile.write(f"# metadata_filename: {os.path.basename(args.output)}\n")
+    with open(output_path, 'w', newline='') as csvfile:
+        csvfile.write(f"# metadata_filename: {os.path.basename(output_path)}\n")
         csvfile.write(f"# metadata_metric_names: {', '.join(metric_names_list)}\n")
         csvfile.write(f"# metadata_from_timestamp: {start_time.isoformat()}\n")
         csvfile.write(f"# metadata_to_timestamp: {end_time.isoformat()}\n")
-        
-        # Display and write stats
-        print("\n" + "="*40)
+
+        print("\n" + "=" * 40)
         print("DESCRIPTIVE STATISTICS")
-        print("="*40)
+        print("=" * 40)
         for m, s in stats_summary.items():
-            # Extract just HH:MM:SS from 'YYYY-MM-DDTHH:MM:SS.fZ'
             min_time = s['min_ts'][11:19]
             max_time = s['max_ts'][11:19]
-            
+
             print(f"\nMetric: {m}")
             print(f"  Sparkline:{s['sparkline']}")
-            print(f"  To gen:   uv run ../monitoring-graphs/scripts/csv_to_sparkline.py --csv {args.output} --values-column-name value")
+            print(f"  To gen:   uv run ../monitoring-graphs/scripts/csv_to_sparkline.py --csv {output_path} --values-column-name value")
             print(f"  Count:    {s['count']}")
             print(f"  Average:  {s['avg']:.4f}")
             print(f"  Variance: {s['var']:.4f}")
             print(f"  Minimum:  [{min_time}] {s['min']:.4f} ({s['min_pos']})")
             print(f"  Maximum:  [{max_time}] {s['max']:.4f} ({s['max_pos']})")
-            
-            # Write to CSV header
+
             csvfile.write(f"# stats_{m}_sparkline: {s['sparkline']}\n")
             csvfile.write(f"# stats_{m}_avg: {s['avg']}\n")
             csvfile.write(f"# stats_{m}_min: [{min_time}] {s['min']} ({s['min_pos']})\n")
             csvfile.write(f"# stats_{m}_max: [{max_time}] {s['max']} ({s['max_pos']})\n")
 
-        # Synoptic Comparison for multiple metrics
         if len(stats_summary) > 1:
-            print("\n" + "="*40)
+            print("\n" + "=" * 40)
             print("SYNOPTIC COMPARISON")
-            print("="*40)
+            print("=" * 40)
             for m, s in stats_summary.items():
                 print(f"{s['sparkline']}  {m}")
-            print("="*40)
+            print("=" * 40)
 
         csvfile.write(f"# metadata_point_count: {len(all_data_points)}\n")
-        
-        # Write CSV data
+
         writer = csv.DictWriter(csvfile, fieldnames=headers)
         writer.writeheader()
         writer.writerows(all_data_points)
 
-    print(f"\nDone. Exported {len(all_data_points)} points to {args.output}", file=sys.stderr)
+    print(f"\nDone. Exported {len(all_data_points)} points to {output_path}", file=sys.stderr)
+
+
+def main():
+    args = parse_args()
+
+    metric_names_list = [m.strip() for m in args.metric_names.split(",") if m.strip()]
+
+    now = datetime.now(timezone.utc)
+    end_time = parse_time(args.end_time, now)
+    start_time = parse_time(args.start_time, end_time - timedelta(hours=1))
+
+    try:
+        credentials, _ = google.auth.default()
+        client = monitoring_v3.MetricServiceClient(credentials=credentials)
+    except Exception as e:
+        print(f"Failed to authenticate with GCP: {e}", file=sys.stderr)
+        sys.exit(1)
+
+    project_name = f"projects/{args.project}"
+    interval = monitoring_v3.TimeInterval(
+        {
+            "end_time": end_time,
+            "start_time": start_time,
+        }
+    )
+
+    aggregation = None
+    if args.align_seconds:
+        try:
+            aligner_enum = getattr(monitoring_v3.Aggregation.Aligner, args.aligner.upper())
+        except AttributeError:
+            print(f"Warning: Invalid aligner '{args.aligner}'. Falling back to ALIGN_MEAN.", file=sys.stderr)
+            aligner_enum = monitoring_v3.Aggregation.Aligner.ALIGN_MEAN
+
+        aggregation = monitoring_v3.Aggregation(
+            {
+                "alignment_period": {"seconds": args.align_seconds},
+                "per_series_aligner": aligner_enum,
+            }
+        )
+
+    all_data_points, label_keys, stats_summary = fetch_timeseries(
+        client=client,
+        project_name=project_name,
+        metric_names_list=metric_names_list,
+        filter_expr=args.filter,
+        start_time=start_time,
+        end_time=end_time,
+        interval=interval,
+        aggregation=aggregation,
+        num_bins=args.num_bins,
+    )
+
+    write_csv(
+        output_path=args.output,
+        metric_names_list=metric_names_list,
+        start_time=start_time,
+        end_time=end_time,
+        all_data_points=all_data_points,
+        label_keys=label_keys,
+        stats_summary=stats_summary,
+    )
 
 if __name__ == "__main__":
     main()

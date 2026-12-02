@@ -150,6 +150,15 @@ Use the following template to create a postmortem document for an incident.
 
 {Another paragraph about how we detected the incident, and what monitoring was in place}
 
+**ASCII Art / Sparkline Monitoring Gist:**
+Whenever time-series monitoring metrics, SLO data, or CSVs are available from Cloud Monitoring or incident notes, ALWAYS include an ASCII sparkline synoptic graph framed in pipes `|...|` using Unicode block characters (` ▂▃▄▅▆▇█`, generated via `csv_to_sparkline.py` from `monitoring-graphs` or `export_timeseries_to_csv.py` from `cloud-monitoring`) alongside key statistics (Min, Max, Avg, Time Window):
+
+```text
+Metric: <metric_name>
+Sparkline: |▂  █████   ▂|
+Stats:     Min: <min> | Max: <max> | Avg: <avg>
+```
+
 ## Mitigation
 
 {What we did to mitigate the incident, in paragraph mode}

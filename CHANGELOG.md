@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.24] - 2026-11-11
+
+### Fixed
+
+- **Monitoring Sparkline Script (`skills/monitoring-graphs/scripts/csv_to_sparkline.py`)**: Fixed duplicate `try:` block `SyntaxError` and refactored CSV parsing and sparkline binning to pure Python (`csv` module) with zero external dependencies (`pandas`/`numpy` removed).
+- **Frontmatter Regex Matching (`test/check_skills_frontmatter.py`)**: Replaced `re.match` with `re.fullmatch` and `re.search` for explicit whole-string and substring validation.
+
+### Changed
+
+- **Postmortem Generator (`skills/postmortem-generator/SKILL.md`)**: Added ASCII Art / Sparkline Monitoring Gist instructions for embedding terminal-friendly metric sparklines in postmortems.
+- **Modular Script Refactoring (`skills/cloud-monitoring/scripts/export_timeseries_to_csv.py`, `skills/gcp-playbooks/scripts/report_errors_by_revision.py`)**: Decomposed monolithic entrypoint functions into focused helpers (`parse_args`, `_extract_point_value`, `fetch_timeseries`, `write_csv`, `_get_period`, `fetch_error_groups_by_revision`, `filter_relevant_revisions`, `generate_report`) for readability and maintainability.
+- **Source of Truth**: Swapped source of truth to Google -> GitHub (from GH to Google). More details in go/sre-extension. Note: this is a **MAJOR CHANGE**.
+
 ## [0.1.23] - 2026-10-09
 
 ### Removed

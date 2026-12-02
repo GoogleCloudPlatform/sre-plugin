@@ -21,10 +21,10 @@ import argparse
 from pathlib import Path
 
 def validate_semantic_version(version):
-    return re.match(r'^\d+\.\d+\.\d+$', str(version)) is not None
+    return re.fullmatch(r'\d+\.\d+\.\d+', str(version)) is not None
 
 def validate_name_format(name):
-    return re.match(r'^[a-z0-9-]+$', str(name)) is not None
+    return re.fullmatch(r'[a-z0-9-]+', str(name)) is not None
 
 def check_skill_frontmatter(file_path, verbose=False):
     errors = []
@@ -33,7 +33,7 @@ def check_skill_frontmatter(file_path, verbose=False):
         with open(file_path, 'r', encoding='utf-8') as f:
             content = f.read()
             
-        match = re.match(r'^---\s*\n(.*?)\n---\s*\n', content, re.DOTALL)
+        match = re.search(r'^---\s*\n(.*?)\n---\s*\n', content, re.DOTALL)
         if not match:
             return ["No valid YAML frontmatter found (missing --- markers)"], []
         

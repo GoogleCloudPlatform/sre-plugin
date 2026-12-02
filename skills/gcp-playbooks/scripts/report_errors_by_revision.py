@@ -93,25 +93,18 @@ def get_cloud_run_revisions(project_id, region, service_name):
         
     return revisions
 
-def get_errors_by_revision(project_id, region, service_name, days):
-    """
-    Fetches error groups and aggregates them by Cloud Run revision.
-    """
-    credentials, _ = google.auth.default()
-    service = build('clouderrorreporting', 'v1beta1', credentials=credentials)
-    
-    project_name = f"projects/{project_id}"
-    
-    print(f"Fetching error groups for {project_id} (last {days} days)...")
-    
-    # Map days to closest allowed period
+def _get_period(days):
+    """Maps lookback days to the closest allowed Cloud Error Reporting period."""
     if days <= 1:
-        period = "PERIOD_1_DAY"
-    elif days <= 7:
-        period = "PERIOD_1_WEEK"
-    else:
-        period = "PERIOD_30_DAYS"
+        return "PERIOD_1_DAY"
+    if days <= 7:
+        return "PERIOD_1_WEEK"
+    return "PERIOD_30_DAYS"
 
+
+def fetch_error_groups_by_revision(service, project_name, days):
+    """Fetches error groups and maps events to Cloud Run revisions."""
+    period = _get_period(days)
     response = None
     try:
         response = service.projects().groupStats().list(
@@ -120,51 +113,43 @@ def get_errors_by_revision(project_id, region, service_name, days):
         ).execute()
     except Exception as e:
         print(f"Error fetching group stats: {e}")
-        
+
     group_stats = response.get('errorGroupStats', []) if response else []
-    
-    # Structure: revision -> list of error details
     revision_errors = defaultdict(list)
-    
-    # Global map of group_id -> error details to print at the end
     all_error_groups = {}
 
     if group_stats:
         print(f"Found {len(group_stats)} error groups. Analyzing affected revisions...")
-        
+
         for stat in group_stats:
             group_id = stat['group']['groupId']
-            count = stat['count']
             message = stat['representative']['message']
-            last_seen = stat['lastSeenTime']
-            
-            # Fetch specific events to find the revision ID
+
             try:
                 events_response = service.projects().events().list(
                     projectName=project_name,
                     groupId=group_id,
                     pageSize=10
                 ).execute()
-                
+
                 events = events_response.get('errorEvents', [])
                 seen_revisions_for_group = set()
-                
+
                 for event in events:
                     context = event.get('serviceContext', {})
                     version = context.get('version')
-                    
+
                     if version:
-                        # Store global error details
                         if group_id not in all_error_groups:
                             request_context = event.get('context', {}).get('httpRequest', {})
                             method = request_context.get('method', 'N/A')
                             url = request_context.get('url', 'N/A')
-                            
+
                             lines = message.strip().split('\n')
                             summary = lines[-1] if lines else "Unknown Error"
                             if len(lines) > 1 and lines[0].startswith("Traceback"):
-                                    summary = lines[-1]
-                            
+                                summary = lines[-1]
+
                             if len(summary) > 100:
                                 summary = summary[:97] + "..."
 
@@ -176,7 +161,7 @@ def get_errors_by_revision(project_id, region, service_name, days):
                                 'url': url,
                                 'affected_revisions': set()
                             }
-                        
+
                         all_error_groups[group_id]['affected_revisions'].add(version)
 
                         if version not in seen_revisions_for_group:
@@ -188,42 +173,46 @@ def get_errors_by_revision(project_id, region, service_name, days):
                             })
             except Exception as e:
                 print(f"Warning: Could not fetch events for group {group_id}: {e}")
-    else:
-        if response:
-             print("No errors found in the specified period.")
+    elif response:
+        print("No errors found in the specified period.")
 
-    # Fetch Revisions
-    all_revisions = get_cloud_run_revisions(project_id, region, service_name)
-    
+    return revision_errors, all_error_groups
+
+
+def filter_relevant_revisions(all_revisions, days):
+    """Filters and sorts revisions active during the lookback window."""
     all_revisions.sort(key=lambda x: parser.parse(x['created']))
-    
+
     window_end = datetime.now(timezone.utc)
     window_start = window_end - timedelta(days=days)
-    
+
     relevant_revisions = []
-    
     for i, rev in enumerate(all_revisions):
         created = parser.parse(rev['created'])
         if created.tzinfo is None:
-             created = created.replace(tzinfo=timezone.utc)
+            created = created.replace(tzinfo=timezone.utc)
 
         if i + 1 < len(all_revisions):
-            next_created = parser.parse(all_revisions[i+1]['created'])
+            next_created = parser.parse(all_revisions[i + 1]['created'])
             if next_created.tzinfo is None:
                 next_created = next_created.replace(tzinfo=timezone.utc)
             ended = next_created
         else:
             ended = window_end
-            
+
         if created < window_end and ended > window_start:
             relevant_revisions.append(rev)
-            
+
     relevant_revisions.sort(key=lambda x: parser.parse(x['created']), reverse=True)
-    
-    print("\n" + "="*80)
+    return relevant_revisions
+
+
+def generate_report(project_id, days, relevant_revisions, revision_errors, all_error_groups):
+    """Prints the formatted revision error overview and detailed error list."""
+    print("\n" + "=" * 80)
     print(f"REVISION OVERVIEW (Last {days} Days)")
-    print("="*80 + "\n")
-    
+    print("=" * 80 + "\n")
+
     displayed_revs = set()
 
     for rev in relevant_revisions:
@@ -231,10 +220,10 @@ def get_errors_by_revision(project_id, region, service_name, days):
         displayed_revs.add(rev_name)
         created = rev['created']
         errors = revision_errors.get(rev_name, [])
-        
+
         print(f"Revision: {rev_name}")
         print(f"Created:  {created}")
-        
+
         if not errors:
             print("Status:   ✅ CLEAN")
         else:
@@ -256,13 +245,13 @@ def get_errors_by_revision(project_id, region, service_name, days):
             print("-" * 40)
 
     if all_error_groups:
-        print("\n" + "="*80)
+        print("\n" + "=" * 80)
         print("DETAILED ERROR LIST")
-        print("="*80 + "\n")
-        
+        print("=" * 80 + "\n")
+
         for group_id, details in all_error_groups.items():
             console_url = f"https://console.cloud.google.com/errors/{group_id}?project={project_id}"
-            
+
             print(f"Error Group: {group_id}")
             print(f"Summary:     {details['summary']}")
             print(f"Method/URL:  {details['method']} {details['url']}")
@@ -272,6 +261,26 @@ def get_errors_by_revision(project_id, region, service_name, days):
             for line in details['full_message'].split('\n'):
                 print(f"  {line}")
             print("-" * 80)
+
+
+def get_errors_by_revision(project_id, region, service_name, days):
+    """
+    Fetches error groups and aggregates them by Cloud Run revision.
+    """
+    credentials, _ = google.auth.default()
+    service = build('clouderrorreporting', 'v1beta1', credentials=credentials)
+    project_name = f"projects/{project_id}"
+
+    print(f"Fetching error groups for {project_id} (last {days} days)...")
+    revision_errors, all_error_groups = fetch_error_groups_by_revision(
+        service, project_name, days
+    )
+
+    all_revisions = get_cloud_run_revisions(project_id, region, service_name)
+    relevant_revisions = filter_relevant_revisions(all_revisions, days)
+    generate_report(
+        project_id, days, relevant_revisions, revision_errors, all_error_groups
+    )
 
 if __name__ == "__main__":
     usage_examples = """
