@@ -1,16 +1,20 @@
 ---
 name: investigation-entrypoint
-description: 🐉 The primary entrypoint for investigating production outages, orchestrating SRE response, and mitigating incidents on Google Cloud Platform (GKE, Cloud Run, etc.). Start here when an incident occurs.
+description: >-
+  🐉 The primary entrypoint for investigating production outages, orchestrating
+  SRE response, and mitigating incidents on Google Cloud Platform (GKE, Cloud
+  Run, etc.). Start here when an incident occurs.
 metadata:
   author: Riccardo Carlesso
-  version: 1.3.1
-  status: draft
+  version: 1.3.2
+  status: published
+# 18nov26 (1.3.2): Mandate cloud-logging skill & mcp_google-logging_list_log_entries over raw kubectl logs / gcloud logging read.
 # Incident systems support:
 # ++ PagerDuty -> N8N + Pagerduty integration https://n8n.io/integrations/google-ai-studio-gemini/and/pagerduty/
 # * betterstack?
 # * grafana?
 # TOOLS
-# Cloud run: 
+# Cloud run:
 #  - mcp_google-run_get_service
 #  - mcp_google-run_list_services
 # GKE:
@@ -40,17 +44,17 @@ Establish the basic scope of the incident (e.g., from an initial alert or PagerD
 ### 2. Architecture Discovery (Asynchronous Background Task)
 You cannot effectively debug an incident without knowing the system topology. When an incident starts, you **MUST immediately trigger the `gcp-architecture-discovery` skill as a background subagent**.
 
-**CRITICAL (ASYNCHRONOUS EXECUTION RULE):** 
+**CRITICAL (ASYNCHRONOUS EXECUTION RULE):**
 To prevent blocking the active investigation, you MUST NOT run architecture discovery directly in the main thread.
 1. Use the `invoke_subagent` tool to spawn a clone of yourself (Subagent Type: `self`).
 2. Provide a prompt to the subagent such as: *"Run the `gcp-architecture-discovery` skill for GCP project `[PROJECT_ID]`. Perform a full blast-radius sweep around the affected service, update the `discover.json` cache, generate the `.png` topology graph, and write the `wiki.*.md` files to the local directory. Do this autonomously and use the send_message tool to notify me when you are finished."*
 3. The main agent **MUST NOT wait** for the subagent to finish. Immediately proceed to Step 3 (Data Collection & Deep Dive) while the subagent updates the architecture cache in the background.
 
 ### 3. Data Collection & Deep Dive
-Delegate to your `anomaly_detection` and `cloud_logging` skills to trace the anomaly backward to its origin.
+Delegate to your `anomaly-detection` and `cloud-logging` skills to trace the anomaly backward to its origin.
 - **Cloud Monitoring**: Analyze metric regressions (QPS, Error Ratio, Latency). Isolate if it's a 500 error spike, a 4xx issue, or a networking bottleneck.
-- **Cloud Logging**: Search for stack traces, error messages, or crashing events (e.g., `OOMKilled`, `CrashLoopBackOff` in GKE; request errors in Cloud Run).
-- **Infrastructure State**: 
+- **Cloud Logging (MCP First!)**: Always delegate to the `cloud-logging` skill and prioritize the Cloud Logging MCP server (`mcp_google-logging_list_log_entries`) with a scoped filter (`severity>=ERROR` and a bounded timestamp window) to search for stack traces, `OOMKilled`, `CrashLoopBackOff`, or 500 errors. Do **NOT** default to raw `kubectl logs` or `gcloud logging read` CLI commands unless the `google-logging` MCP server is unavailable.
+- **Infrastructure State**:
     - For **GKE**: Use `kubectl` or `mcp_google-container` tools to check pod status, events, and resource usage.
     - For **Cloud Run**: Use `mcp_google-run` tools to check service configuration, revisions, and status.
 

@@ -2,6 +2,11 @@
 
 All notable changes to the `investigation-entrypoint` skill will be documented in this file.
 
+## [1.3.2] - 2026-12-02
+### Changed
+- **Cloud Logging MCP First:** Updated Step 3 (`Data Collection & Deep Dive`) to explicitly delegate to the `cloud-logging` skill and prioritize the Cloud Logging MCP server (`mcp_google-logging_list_log_entries`) with a scoped filter (`severity>=ERROR` and bounded timestamp window) over raw `kubectl logs` or `gcloud logging read`.
+- **Frontmatter Hygiene:** Set `metadata.status` to `published`, switched `description` to YAML folded block scalar `>-`, and cleaned trailing whitespace.
+
 ## [1.3.1] - 2026-06-01
 ### Added
 - **Visual Sparkline Feedback:** Instructed the Investigator to automatically leverage sparklines and ASCII/Unicode graphs (`export_timeseries_to_csv.py` or `csv_to_sparkline.py`) alongside start/end timestamp context to give the user a rapid visual overview of incident metrics.
