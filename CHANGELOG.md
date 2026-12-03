@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.25] - 2026-12-03
+
+### Added
+
+- **HolmesGPT Support (`README.md`, `INSTALL.md`, `justfile`)**: Documented native `SKILL.md` compatibility with [HolmesGPT](https://github.com/robusta-dev/holmesgpt) (CLI `skill_repos` / `custom_skill_paths` and Kubernetes Helm `skillRepos`), added HolmesGPT to the harness compatibility matrix, and added the `just install-holmes` helper recipe.
+- **Manifest Version Alignment**: Synchronized `plugin.json`, `gemini-extension.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `.copilot-plugin/plugin.json` at `0.1.25`, and updated repository metadata to `GoogleCloudPlatform/sre-plugin`.
+
 ## [0.1.24] - 2026-11-11
 
 ### Fixed
