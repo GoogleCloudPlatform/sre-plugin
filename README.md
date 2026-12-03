@@ -2,12 +2,12 @@
   <img src="docs/sre-plugin-logo.png" width="400" alt="SRE Plugin Logo">
 </p>
 
-> **Note:** Formerly the **Gemini CLI SRE Extension** (`gemini-cli-extensions/sre`). Following the [transition from Gemini CLI to Antigravity CLI](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/), this repository is now the **SRE Plugin for Google Cloud** (`GoogleCloudPlatform/sre-plugin`, [watch the 8s rebrand teaser](docs/sre-plugin-migration-announcement.mp4)), supporting [Antigravity CLI (`agy`)](https://antigravity.google), Claude Code, OpenAI Codex, and GitHub Copilot CLI.
+> **Note:** Formerly the **Gemini CLI SRE Extension** (`gemini-cli-extensions/sre`). Following the [transition from Gemini CLI to Antigravity CLI](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/), this repository is now the **SRE Plugin for Google Cloud** (`GoogleCloudPlatform/sre-plugin`, [watch the 8s rebrand teaser](docs/sre-plugin-migration-announcement.mp4)), supporting [Antigravity CLI (`agy`)](https://antigravity.google), Claude Code, OpenAI Codex, GitHub Copilot CLI, and [HolmesGPT](https://github.com/robusta-dev/holmesgpt).
 
 
 # SRE Plugin for Google Cloud
 
-**The SRE Plugin for Google Cloud** is a dedicated toolkit of specialized **Skills** designed to augment Site Reliability Engineers (SREs). Working across modern AI coding agent harnesses—[Antigravity CLI (`agy`)](https://antigravity.google), Claude Code, OpenAI Codex, and GitHub Copilot CLI—this plugin empowers SREs to investigate production outages, configure Google Managed MCP servers, formulate safe mitigations, detect anomalies, and generate data-backed PostMortems.
+**The SRE Plugin for Google Cloud** is a dedicated toolkit of specialized **Skills** designed to augment Site Reliability Engineers (SREs). Working across modern AI coding and SRE agent harnesses—[Antigravity CLI (`agy`)](https://antigravity.google), Claude Code, OpenAI Codex, GitHub Copilot CLI, and [HolmesGPT](https://github.com/robusta-dev/holmesgpt)—this plugin empowers SREs to investigate production outages, configure Google Managed MCP servers, formulate safe mitigations, detect anomalies, and generate data-backed PostMortems.
 
 See also:
 * [Reference PostMortems](https://github.com/palladius/about-sre-extension/) we've created with this tool.
@@ -35,6 +35,8 @@ just install-agy
 just install-claude-persistent
 # GitHub Copilot CLI
 just install-copilot-persistent
+# HolmesGPT (CNCF Sandbox CLI)
+just install-holmes
 # Google Gemini CLI (deprecated)
 just install-gemini
 ```
@@ -68,13 +70,13 @@ You also need `python` and `uv` installed.
 
 ## Compatibility & Harness Support
 
-| Capability            | Antigravity (`agy`)                                      | Claude Code                                              | Codex                                                    | Copilot CLI                                              | Gemini CLI *(deprecated)* |
-| :----------------------| :--------------------------------------------------------:| :--------------------------------------------------------:| :--------------------------------------------------------:| :--------------------------------------------------------:| :----------:|
-| **Type**              | [Plugin](https://antigravity.google/docs/plugins) | [Plugin](https://code.claude.com/docs/en/plugins-reference) | [Plugin](https://developers.openai.com/codex/plugins) | [Plugin](https://docs.github.com/copilot/how-tos/copilot-cli/customize-copilot/plugins-creating) | Extension  |
-| **Install**           | ✅                                                        | ✅                                                        | 🟢                                                        | ✅                                                        | ✅          |
-| **MCP Setup**         | ✅                                                        | 🟢                                                        | 🟢                                                        | ✅                                                        | ✅          |
-| **SRE Skills**        | ✅                                                        | 🟢                                                        | 🟢                                                        | ✅                                                        | ✅          |
-| **GKE Investigation** | ✅                                                        | 🟢                                                        | 🟢                                                        | 🟢                                                        | ✅          |
+| Capability            | Antigravity (`agy`)                                      | Claude Code                                              | Codex                                                    | Copilot CLI                                              | HolmesGPT                                                | Gemini CLI *(deprecated)* |
+| :----------------------| :--------------------------------------------------------:| :--------------------------------------------------------:| :--------------------------------------------------------:| :--------------------------------------------------------:| :--------------------------------------------------------:| :----------:|
+| **Type**              | [Plugin](https://antigravity.google/docs/plugins) | [Plugin](https://code.claude.com/docs/en/plugins-reference) | [Plugin](https://developers.openai.com/codex/plugins) | [Plugin](https://docs.github.com/copilot/how-tos/copilot-cli/customize-copilot/plugins-creating) | [Skill Repo](https://holmesgpt.dev/latest/reference/skills/) | Extension  |
+| **Install**           | ✅                                                        | ✅                                                        | 🟢                                                        | ✅                                                        | ✅                                                        | ✅          |
+| **MCP Setup**         | ✅                                                        | 🟢                                                        | 🟢                                                        | ✅                                                        | ✅                                                        | ✅          |
+| **SRE Skills**        | ✅                                                        | 🟢                                                        | 🟢                                                        | ✅                                                        | ✅                                                        | ✅          |
+| **GKE Investigation** | ✅                                                        | 🟢                                                        | 🟢                                                        | 🟢                                                        | ✅                                                        | ✅          |
 
 **Legend:** ✅ Works (Tested) | 🟢 Works (Untested) | 🔴 Doesn't Work (Red Flag)
 

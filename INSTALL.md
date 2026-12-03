@@ -1,12 +1,12 @@
 # Installation Guide
 
-This guide covers installing and configuring the **SRE Extension** across different terminal harnesses (Google Gemini CLI, Antigravity CLI, and Claude Code).
+This guide covers installing and configuring the **SRE Plugin for Google Cloud** (`GoogleCloudPlatform/sre-plugin`) across different terminal and cluster harnesses (Antigravity CLI, Claude Code, OpenAI Codex, GitHub Copilot CLI, HolmesGPT, and Gemini CLI).
 
 ---
 
 ## 📺 Installation & Setup Walkthrough
 
-Watch the step-by-step video guide to get up and running with the SRE Extension:
+Watch the step-by-step video guide to get up and running with the SRE Plugin:
 
 [![SRE Extension Installation & Setup Walkthrough](https://img.youtube.com/vi/W1RMWhSDnvI/maxresdefault.jpg)](https://youtu.be/W1RMWhSDnvI)
 
@@ -14,30 +14,34 @@ Watch the step-by-step video guide to get up and running with the SRE Extension:
 
 ## Prerequisites
 
-Ensure you have **at least one** of the supported CLI harnesses installed:
-*   [Gemini CLI](https://geminicli.com/) (*being deprecated soon*)
+Ensure you have **at least one** of the supported CLI or cluster harnesses installed:
 *   [Antigravity CLI (agy)](https://antigravity.google/)
 *   [Claude Code](https://github.com/anthropics/claude-code)
 *   [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli)
+*   [HolmesGPT](https://github.com/robusta-dev/holmesgpt) (CNCF Sandbox CLI or Helm chart)
+*   [Gemini CLI](https://geminicli.com/) (*being deprecated soon*)
 
 ---
 
 ## 🚀 Easy Installation via Justfile
 
-If you have `just` installed, we provide a unified set of recipes to install the extension for your chosen harness:
+If you have `just` installed, we provide a unified set of recipes to install the plugin for your chosen harness:
 
 ```bash
 # Google Antigravity CLI (agy)
 just install-agy
 
-# Google Gemini CLI (deprecated)
-just install-geminicli
-
 # Claude Code
-just install-claude
+just install-claude-persistent
 
 # GitHub Copilot CLI
-just install-copilot
+just install-copilot-persistent
+
+# HolmesGPT CLI (~/.holmes/config.yaml)
+just install-holmes
+
+# Google Gemini CLI (deprecated)
+just install-gemini
 ```
 
 ---
@@ -165,4 +169,39 @@ copilot plugin uninstall sre-extension     # remove it
 copilot plugin marketplace remove sre      # forget the marketplace
 /skills list                               # list loaded skills in a session
 ```
+
+### 6. HolmesGPT Setup (CLI & Kubernetes Helm)
+
+[HolmesGPT](https://github.com/robusta-dev/holmesgpt) (0.26.0+) natively parses `SKILL.md` directories and syncs public Git skill repositories automatically with zero authentication required.
+
+#### Option A — Holmes CLI (`skill_repos` Git sync)
+
+Run `just install-holmes` from this repository, or add `GoogleCloudPlatform/sre-plugin` directly to `~/.holmes/config.yaml`:
+
+```yaml
+skill_repos:
+  - url: https://github.com/GoogleCloudPlatform/sre-plugin.git
+    branch: main
+    sub_path: skills
+```
+
+Alternatively, if you already cloned this repository locally, point `custom_skill_paths` at the `skills/` directory:
+
+```yaml
+custom_skill_paths:
+  - /path/to/sre-plugin/skills
+```
+
+#### Option B — Kubernetes / GKE Helm Chart (`skillRepos`)
+
+For in-cluster deployments on GKE (paired with HolmesGPT's [GCP MCP integration](https://holmesgpt.dev/latest/data-sources/builtin-toolsets/gcp/)), add `skillRepos` to your Helm `values.yaml`. Holmes clones and refreshes the skills automatically every 5 minutes:
+
+```yaml
+# Standalone Holmes Helm Chart (values.yaml)
+skillRepos:
+  - url: https://github.com/GoogleCloudPlatform/sre-plugin.git
+    branch: main
+    subPath: skills
+```
+
 

@@ -72,8 +72,33 @@ install-copilot:
 
 # GitHub Copilot CLI: install persistently via the marketplace (available in every session)
 install-copilot-persistent:
-  copilot plugin marketplace add gemini-cli-extensions/sre
+  copilot plugin marketplace add GoogleCloudPlatform/sre-plugin
   copilot plugin install sre-extension@sre
+
+# HolmesGPT CLI: register GoogleCloudPlatform/sre-plugin in ~/.holmes/config.yaml
+install-holmes:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  CONFIG_FILE="$HOME/.holmes/config.yaml"
+  mkdir -p "$HOME/.holmes"
+  if [ -f "$CONFIG_FILE" ] && grep -q "GoogleCloudPlatform/sre-plugin" "$CONFIG_FILE"; then
+      echo "🟢 GoogleCloudPlatform/sre-plugin is already configured in $CONFIG_FILE"
+      exit 0
+  fi
+  if [ ! -f "$CONFIG_FILE" ]; then
+      cat <<'EOF' > "$CONFIG_FILE"
+  skill_repos:
+    - url: https://github.com/GoogleCloudPlatform/sre-plugin.git
+      branch: main
+      sub_path: skills
+  EOF
+      echo "🟢 Created $CONFIG_FILE with GoogleCloudPlatform/sre-plugin skill_repos"
+  else
+      echo "ℹ️  Existing $CONFIG_FILE detected. Add the following under 'skill_repos:':"
+      echo "  - url: https://github.com/GoogleCloudPlatform/sre-plugin.git"
+      echo "    branch: main"
+      echo "    sub_path: skills"
+  fi
 
 # Run all automated validation tests
 test:
