@@ -15,9 +15,9 @@ install-agy:
       INSTALLED_VERSION=$(test/get_plugin_version.sh "$TARGET_DIR/plugin.json")
       WORKSPACE_VERSION=$(test/get_plugin_version.sh "{{justfile_directory()}}/plugin.json")
       if [ "$INSTALLED_VERSION" = "$WORKSPACE_VERSION" ]; then
-          echo "🟢 SRE extension is already installed in $TARGET_DIR (version matches workspace: $INSTALLED_VERSION)"
+          echo "🟢 SRE plugin is already installed in $TARGET_DIR (version matches workspace: $INSTALLED_VERSION)"
       else
-          echo "🟡 SRE extension is already installed in $TARGET_DIR (installed: $INSTALLED_VERSION vs workspace: $WORKSPACE_VERSION)"
+          echo "🟡 SRE plugin is already installed in $TARGET_DIR (installed: $INSTALLED_VERSION vs workspace: $WORKSPACE_VERSION)"
       fi
       exit 0
   fi
@@ -30,32 +30,32 @@ install-agy:
   fi
 
   mkdir -p "$HOME/.gemini/config/plugins"
-  git clone https://github.com/gemini-cli-extensions/sre.git "$TARGET_DIR"
+  git clone https://github.com/GoogleCloudPlatform/sre-plugin.git "$TARGET_DIR"
 
   INSTALLED_VERSION=$(test/get_plugin_version.sh "$TARGET_DIR/plugin.json")
-  echo "🟢 SRE extension successfully installed in $TARGET_DIR (version: $INSTALLED_VERSION)"
+  echo "🟢 SRE plugin successfully installed in $TARGET_DIR (version: $INSTALLED_VERSION)"
 
-# Uninstall SRE extension from agy plugins directory
+# Uninstall SRE plugin from agy plugins directory
 uninstall-agy:
   #!/usr/bin/env bash
   set -euo pipefail
   TARGET_DIR="$HOME/.gemini/config/plugins/sre-extension"
 
   if [ -d "$TARGET_DIR" ] || [ -L "$TARGET_DIR" ]; then
-      echo "🧹 Removing SRE extension from $TARGET_DIR..."
+      echo "🧹 Removing SRE plugin from $TARGET_DIR..."
       rm -rf "$TARGET_DIR"
-      echo "✨ SRE extension has been uninstalled successfully."
+      echo "✨ SRE plugin has been uninstalled successfully."
   else
-      echo "ℹ️ SRE extension is not installed in $TARGET_DIR"
+      echo "ℹ️ SRE plugin is not installed in $TARGET_DIR"
   fi
 
 # Get the version from any JSON plugin/manifest file (defaults to plugin.json)
 plugin-version filepath="plugin.json":
   @test/get_plugin_version.sh "{{filepath}}"
 
-# Install SRE extension into gemini CLI extensions directory
+# Install SRE plugin into Gemini CLI extensions directory (deprecated)
 install-gemini:
-  gemini extensions install https://github.com/gemini-cli-extensions/sre
+  gemini extensions install https://github.com/GoogleCloudPlatform/sre-plugin
 
 # Claude Code: load the plugin for ONE session only (session-scoped, nothing persisted)
 install-claude:
@@ -63,7 +63,7 @@ install-claude:
 
 # Claude Code: install persistently via the marketplace (user scope, available in every session incl. `-p`)
 install-claude-persistent:
-  claude plugin marketplace add gemini-cli-extensions/sre
+  claude plugin marketplace add GoogleCloudPlatform/sre-plugin
   claude plugin install sre-extension@sre
 
 # GitHub Copilot CLI: install locally from this repo (dev/trial use)
@@ -72,7 +72,7 @@ install-copilot:
 
 # GitHub Copilot CLI: install persistently via the marketplace (available in every session)
 install-copilot-persistent:
-  copilot plugin marketplace add gemini-cli-extensions/sre
+  copilot plugin marketplace add GoogleCloudPlatform/sre-plugin
   copilot plugin install sre-extension@sre
 
 # Run all automated validation tests

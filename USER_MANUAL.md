@@ -1,33 +1,33 @@
-# SRE Gemini CLI Extension: User Manual
+# SRE Plugin: User Manual
 
-Welcome to the **SRE Gemini CLI Extension** user manual. This repository is an advanced toolkit providing curated **Skills** and **Agents** specifically designed to enhance the capabilities of SREs investigating incidents on Google Cloud Platform (GCP) through the Gemini CLI.
+Welcome to the **SRE Plugin** user manual. This repository is an advanced toolkit providing curated **Skills** and **Agents** specifically designed to enhance the capabilities of SREs investigating incidents on Google Cloud Platform (GCP) across AI coding agent harnesses (Antigravity `agy`, Claude Code, OpenAI Codex, GitHub Copilot CLI, and legacy Gemini CLI).
 
 > [!NOTE]
 > 🧪 **Experimental Status:** Please note that the Agents provided in this repository are currently experimental. They are meant to assist and accelerate reasoning but should not replace human verification.
 
-## Loading as a Plugin (Antigravity, Claude Code & OpenAI Codex)
+## Loading as a Plugin (Antigravity, Claude Code, OpenAI Codex & Copilot CLI)
 
-You can load this extension directly as a plugin in **Antigravity**, **Claude Code**, and **OpenAI Codex**.
+You can load this repository directly as a plugin in **Antigravity**, **Claude Code**, **OpenAI Codex**, and **GitHub Copilot CLI** (see [INSTALL.md](INSTALL.md) for full setup instructions).
 
 ### Antigravity Integration
-To load the extension in Antigravity, place or symlink the repository folder inside one of these directories:
+To load the plugin in Antigravity, place or symlink the repository folder inside one of these directories:
 *   **Workspace-Level**: Place in `.agents/plugins/sre-extension/` (active only for the current workspace).
 *   **Global-Level**: Place in `~/.gemini/config/plugins/sre-extension/` (active across all workspaces).
 
 Antigravity will automatically discover the `plugin.json` manifest file at the root of the directory and expose all SRE skills, guidelines, and rules.
 
 ### Claude Code Integration
-To load the extension in Claude Code:
-*   **Workspace-Level**: Place or symlink the repository folder inside `.claude/plugins/sre-extension/` at the root of your workspace.
-*   **Global-Level**: Run the `claude` command with the plugin directory flag:
+To load the plugin in Claude Code:
+*   **Persistent Install (Recommended)**: Add the marketplace (`GoogleCloudPlatform/sre-plugin`) and install `sre-extension@sre` (see [INSTALL.md](INSTALL.md)).
+*   **Session-Scoped**: Run the `claude` command with the plugin directory flag:
     ```bash
-    claude --plugin-dir /path/to/sre-extension
+    claude --plugin-dir /path/to/sre-plugin
     ```
 
 Claude Code will automatically discover the `.claude-plugin/plugin.json` manifest and expose all skills under the `/sre-extension:` namespace.
 
 ### OpenAI Codex Integration
-To load the extension in Codex:
+To load the plugin in Codex:
 *   **Workspace-Level / Manual Integration**: Place or symlink the repository folder inside `.codex-plugin/` at the root of your workspace or custom plugin marketplace directory.
 
 Codex will automatically discover the `.codex-plugin/plugin.json` manifest file at the root of the directory and register all SRE skills.
@@ -38,13 +38,13 @@ Codex will automatically discover the `.codex-plugin/plugin.json` manifest file 
 
 **Version:** 0.0.2 | **Status:** Beta
 
-The `gcp-mcp-setup` skill automates the configuration of Google Managed MCP (OneMCP) servers, including Cloud Logging, Developer Knowledge, Firestore, and BigQuery. It streamlines the process of enabling APIs, managing service accounts, and generating the necessary API keys for seamless integration with the Gemini CLI.
+The `gcp-mcp-setup` skill automates the configuration of Google Managed MCP (OneMCP) servers, including Cloud Logging, Developer Knowledge, Firestore, and BigQuery. It streamlines the process of enabling APIs, managing service accounts, and generating the necessary API keys for seamless integration with your CLI harness (Antigravity, Copilot CLI, or Gemini CLI).
 
 **Key Features:**
 
 *   **Automated Configuration:** Replaces multiple manual `gcloud` commands and console interactions with a single, reliable deployment script.
 *   **Identity Sync:** Robust detection and resolution for discrepancies between the `gcloud` CLI identity and the Application Default Credentials (ADC) identity used by MCP servers, effectively preventing `403 Forbidden` errors.
-*   **Seamless Integration:** Automatically updates your local or global Gemini CLI settings (`settings.json`) with the correct MCP endpoints.
+*   **Seamless Integration:** Automatically updates your local or global harness MCP configuration (`mcp_config.json` / `settings.json`) with the correct MCP endpoints.
 
 #### Getting Started
 
@@ -185,11 +185,11 @@ Initial Google Cloud environment verification and identity harmonization.
 
 ## Component Architecture
 
-Below is a brief overview of the different tools and agents provided within this extension:
+Below is a brief overview of the different tools and agents provided within this plugin:
 
 ```mermaid
 graph TD
-    Ext[SRE Gemini CLI Extension] --> Agents[Agents]
+    Ext[SRE Plugin] --> Agents[Agents]
     Ext --> Skills[Skills]
     
     Agents --> Ag1(outage-gke-investigator)
@@ -205,6 +205,11 @@ graph TD
     Skills --> Sk9(gcp-slo-management)
     Skills --> Sk10(generic-mitigations)
     Skills --> Sk11(gcp-setup)
+    Skills --> Sk12(gcp-architecture-discovery)
+    Skills --> Sk13(safe-sre-investigator)
+    Skills --> Sk14(data-ingestion)
+    Skills --> Sk15(postmortem-aggregator)
+    Skills --> Sk16(pre-publish-checker)
     
     style Ext fill:#4285F4,stroke:#fff,stroke-width:2px,color:#fff
     style Skills fill:#34A853,stroke:#fff,stroke-width:2px,color:#fff

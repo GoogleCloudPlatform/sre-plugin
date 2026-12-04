@@ -1,8 +1,8 @@
-# SRE Extension
+# SRE Plugin
 
 ## Before committing
 
-* Use `CHANGELOG.md` for extension AND single skills,  with `keepachangelog` and Semantic Versioning.
+* Use `CHANGELOG.md` for the plugin AND single skills, with `keepachangelog` and Semantic Versioning.
 * Ensure development happens in a non-main branch (see below)
 * If skill `pre-publish-checker` is available to you, use it before committing.
 
@@ -13,7 +13,7 @@
 * Before creating a branch, confirm with user what you intend to do. User might believe its not worth it for a small/cosmetic change to bother a new branch
 * Keep short description to max 15 chars.
 * if bug is available at birth, eg b/12345 add bXXXXX to it like `feature/YYMMDD-$USER-b12345-<short-description>`
-* Ensure CHANGELOG.md and extension version are bumped as needed.
+* Ensure CHANGELOG.md and plugin version are bumped as needed.
 * At each PUSH of the branch, notify user the thing is available online at the relevant feature branch page.
 
 
@@ -23,7 +23,7 @@ Skills should match the standards in `docs/SKILLS-STANDARDS.md`.
 
 ## DOs and DONTs
 
-* Ensure no Google-only information is in this extension!
+* Ensure no Google-only information is in this plugin!
 * If you find them in the code, remove them and find a decent placeholder - if unavailable just remove. Less is more!
 * REFUSE to commit exfiltration of Google restricted information!! 
 * DO NOT `git reset --hard main`, ever. 

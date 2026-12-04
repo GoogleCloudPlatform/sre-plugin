@@ -6,8 +6,8 @@ digraph G {
     // --- TYPE 1: Code (Repositories) ---
     node [shape=box, style="filled,rounded", color="#1a73e8", fillcolor="#1a73e8", fontcolor=white];
     sre_extension [
-        label=<🐙 SRE Extension<br/><font face="Courier">gemini-cli-extensions/sre</font>>,
-        URL="https://github.com/gemini-cli-extensions/sre"
+        label=<🐙 SRE Plugin<br/><font face="Courier">GoogleCloudPlatform/sre-plugin</font>>,
+        URL="https://github.com/GoogleCloudPlatform/sre-plugin"
     ];
     testing_suite [
         label=<🧪 SRE Testing Suite<br/><font face="Courier">palladius/sre-testing-suite</font>>,
@@ -32,7 +32,7 @@ digraph G {
         URL="https://codelabs.developers.google.com/codelabs/investigate-gke-cluster-breakage-scenarios-with-postmortem#0"
     ];
 
-    // Central Star Links (SRE Extension -> All Nodes)
+    // Central Star Links (SRE Plugin -> All Nodes)
     sre_extension -> about_sre_extension [label="references"];
     sre_extension -> testing_suite [label="references"];
     sre_extension -> gke_codelab [label="has tutorial"];

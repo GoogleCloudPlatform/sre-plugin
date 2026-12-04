@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/sre-plugin-logo.png" width="400" alt="SRE Plugin Logo">
+  <img src="docs/sre-plugin-logo.png" width="400" height="342" alt="SRE Plugin Logo">
 </p>
 
 > **Note:** Formerly the **Gemini CLI SRE Extension** (`gemini-cli-extensions/sre`). Following the [transition from Gemini CLI to Antigravity CLI](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/), this repository is now the **SRE Plugin for Google Cloud** (`GoogleCloudPlatform/sre-plugin`, [watch the 8s rebrand teaser](docs/sre-plugin-migration-announcement.mp4)), supporting [Antigravity CLI (`agy`)](https://antigravity.google), Claude Code, OpenAI Codex, and GitHub Copilot CLI.

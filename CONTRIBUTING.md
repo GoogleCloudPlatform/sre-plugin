@@ -1,6 +1,6 @@
-# Contributing to SRE Gemini CLI Extension
+# Contributing to SRE Plugin
 
-Thank you for your interest in contributing! This project is a community-driven extension for the Gemini CLI, focused on SRE workflows on Google Cloud.
+Thank you for your interest in contributing! This project is a community-driven plugin for AI coding agents (Antigravity `agy`, Claude Code, Codex, and GitHub Copilot CLI), focused on SRE workflows on Google Cloud.
 
 This document includes:
 
@@ -73,11 +73,11 @@ Our documentation must be kept up-to-date with our code contributions. We value 
 
 1.  **Preview changes:** Preview your markdown changes locally before submitting.
 2.  **Style:** Use sentence case for headings, write in the second person ("you"), and use present tense.
-3.  **Examples:** Provide practical examples to help users understand how to use the extension or specific skills.
+3.  **Examples:** Provide practical examples to help users understand how to use the plugin or specific skills.
 
 ## Google Cloud vs other clouds
 
-Our vision is that this extension should be used in conjunction with various open-source technologies (Grafana, etc.) and established Ops tools (ServiceNow, etc.), and eventually other Cloud Providers. 
+Our vision is that this plugin should be used in conjunction with various open-source technologies (Grafana, etc.) and established Ops tools (ServiceNow, etc.), and eventually other Cloud Providers. 
 
 However, until we reach version `1.0.0`, we will prioritize GCP-focused contributions in the interest of stability. Note that the folder structure is already multi-cloud aware (e.g., `gcp-playbooks` vs `playbooks`).
 
