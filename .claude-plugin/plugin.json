@@ -1,7 +1,7 @@
 {
-  "name": "sre-extension",
+  "name": "sre",
   "description": "🐉 Specialised SRE skills for outage investigations, monitoring graphs, and post-mortems on Google Cloud Platform.",
-  "version": "0.1.23",
+  "version": "0.1.25",
   "author": {
     "name": "Google"
   }
