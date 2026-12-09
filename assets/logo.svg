@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Copyright 2026 Google LLC. SPDX-License-Identifier: Apache-2.0 -->
+  <defs>
+    <linearGradient id="shieldBg" x1="15%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#1E52A8"/>
+      <stop offset="52%" stop-color="#153B7D"/>
+      <stop offset="100%" stop-color="#0E2958"/>
+    </linearGradient>
+    <linearGradient id="shieldRim" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#8AB4F8" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#69F0AE" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#4285F4" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="dragonBright" x1="15%" y1="12%" x2="88%" y2="90%">
+      <stop offset="0%" stop-color="#80F5B5"/>
+      <stop offset="42%" stop-color="#34A853"/>
+      <stop offset="100%" stop-color="#157A34"/>
+    </linearGradient>
+    <linearGradient id="dragonWing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8DF5BD"/>
+      <stop offset="55%" stop-color="#2CA04E"/>
+      <stop offset="100%" stop-color="#11692E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Deep Google-blue reliability shield (~10% safe margin inside 128x128 canvas) -->
+  <path
+    d="M64 12 L106 28 C108.5 29 110 31.4 110 34.1 V63 C110 89.4 91.5 107.8 66.4 114.8 C64.8 115.3 63.2 115.3 61.6 114.8 C36.5 107.8 18 89.4 18 63 V34.1 C18 31.4 19.5 29 22 28 Z"
+    fill="url(#shieldBg)"
+    stroke="url(#shieldRim)"
+    stroke-width="2"/>
+  <path
+    d="M64 17.5 L101.5 31.8 C103.3 32.5 104.5 34.2 104.5 36.1 V63 C104.5 85.9 88.2 102.2 65.5 108.7 C64.5 109 63.5 109 62.5 108.7 C39.8 102.2 23.5 85.9 23.5 63 V36.1 C23.5 34.2 24.7 32.5 26.5 31.8 Z"
+    fill="none"
+    stroke="#69F0AE"
+    stroke-opacity="0.28"
+    stroke-width="1.6"/>
+
+  <!-- Sweeping scalloped dragon wing (upper-left) -->
+  <path
+    d="M69 49
+       C57 37 41 31.5 24 35
+       C34.5 40.5 39.5 47 40.5 55
+       C48 53.5 54.5 57.5 57.5 65.5
+       L70 56 Z"
+    fill="url(#dragonWing)"/>
+  <!-- Wing membrane rib & top ridge highlight -->
+  <path
+    d="M66 49 C53.5 43.5 43.5 45 40.5 54"
+    fill="none"
+    stroke="#0E2958"
+    stroke-width="2.2"
+    stroke-linecap="round"/>
+  <path
+    d="M65.5 46.5 C52 38.5 38.5 35 27 35.8"
+    fill="none"
+    stroke="#C8FCE0"
+    stroke-opacity="0.72"
+    stroke-width="1.6"
+    stroke-linecap="round"/>
+
+  <!-- Emerald green dragon: swept twin horns, fierce head, S-neck, and tapered barbed tail -->
+  <path
+    d="M44 65.5
+       L36 62.5
+       C37 66 36.5 68.5 34.5 70.5
+       C28.5 76.5 29 86.5 36.5 93.5
+       C44 100.5 57 102 69 98
+       C81.5 93.8 90.5 83.5 92.5 71
+       C94 61 90 52 83.5 46.5
+       C81 44.3 81.5 41.2 84 40
+       C87 43 91 44.8 95.5 44.8
+       C97.8 44.8 99.8 46.2 100.6 48.2
+       L103.6 44.2
+       C104.8 42.6 104.6 39.8 103 38.2
+       L98.5 36.2
+       C96 31.8 91.8 28.5 85.5 26.5
+       L78.5 18.5
+       L81 26.2
+       L70.5 20.8
+       L76.5 30.2
+       C70 34 67.2 41.5 70.2 48.8
+       C72.2 53.8 77.5 58 79.8 64.5
+       C82.2 71.5 77.5 80.5 69 84.8
+       C59.5 89.6 47.5 88.2 41.5 81.2
+       C38 77 38.8 70.5 44 65.5 Z"
+    fill="url(#dragonBright)"/>
+
+  <!-- Inner neck/chest sweep line for depth -->
+  <path
+    d="M79 44.5 C77.5 51.5 84.5 57.5 85.2 67.5 C85.8 78.5 76.5 89.5 62 93"
+    fill="none"
+    stroke="#0E2958"
+    stroke-opacity="0.48"
+    stroke-width="2.3"
+    stroke-linecap="round"/>
+
+  <!-- Subtle bright emerald crest highlight along outer chest/belly -->
+  <path
+    d="M76.5 31.5 C71.5 36 70.5 42.5 73 48.5"
+    fill="none"
+    stroke="#C8FCE0"
+    stroke-opacity="0.65"
+    stroke-width="1.6"
+    stroke-linecap="round"/>
+
+  <!-- Fierce slanted dragon eye cutout -->
+  <path
+    d="M87.5 34.2 L94.8 37 L93 39.2 L86.5 36.8 Z"
+    fill="#0E2958"/>
+</svg>
