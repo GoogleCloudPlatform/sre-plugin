@@ -1,25 +1,24 @@
 ---
 name: safe-sre-investigator
-description: 🐉 Sets up and uses read-only Service Accounts for GCP and Kubernetes investigations using the principle of least privilege, and provides risk assessments for suggested commands. Use when asked to investigate GCP/GKE resources or suggest gcloud/kubectl commands.
+description: 🐉 Sets up and uses read-only Service Accounts for GCP investigations using the principle of least privilege, and provides risk assessments for suggested gcloud/kubectl commands. Use when asked to investigate GCP/GKE resources or suggest gcloud/kubectl commands.
 metadata:
     author: Riccardo Carlesso
-    version: 1.0.8 
+    version: 1.0.9
     status: draft
 # See CHANGELOG.md for version history
 ---
 
 # Safe SRE Investigator
 
-This skill helps set up and use dedicated read-only Service Accounts for investigating GCP and Kubernetes resources.
-It provides wrapper scripts `safe_gcloud` and `safe_kubectl` to ensure commands are run with these limited-privilege accounts.
-When suggesting commands, it includes a risk assessment.
+This skill helps set up and use dedicated read-only Service Accounts for investigating GCP resources.
+It provides the `safe_gcloud` wrapper script to ensure read-only `gcloud` commands are run with a limited-privilege account.
+When suggesting `gcloud` or `kubectl` commands, it always includes a risk assessment.
 
 
 ## Core Tasks
 
 1.  **Setup GCP:** Initialize the GCP service account and `safe_gcloud` script.
-2.  **Setup Kubernetes:** Initialize the Kubernetes service account and `safe_kubectl` script for a specific cluster.
-3.  **Suggest Commands:** Provide `gcloud` or `kubectl` commands with risk assessments.
+2.  **Suggest Commands:** Provide `gcloud` or `kubectl` commands with risk assessments.
 
 ## 1. Setup GCP (`safe_gcloud`)
 
@@ -36,27 +35,12 @@ bash ./scripts/setup_safe_sre_investigator.sh PROJECT_ID
 *   The user might need to re-source their shell profile.
 *   IAM roles are in `references/iam_roles.md`.
 
-## 2. Setup Kubernetes (`safe_kubectl`)
-
-This setup must be run for EACH Kubernetes cluster you want to investigate.
-
-**Action:** Ask the user for the Cluster Name and Cluster Location (Zone or Region).
-
-**Script:** Run the setup script:
-```bash
-bash ./scripts/setup_safe_kubectl.sh CLUSTER_NAME CLUSTER_LOCATION
-```
-*   This script needs to be run with user credentials that have permissions to create ServiceAccounts and ClusterRoleBindings in the target cluster.
-*   It creates a read-only ServiceAccount in the cluster and generates a dedicated kubeconfig in `~/.kube/safe-investigator-configs/`.
-*   It also creates `~/bin/safe_kubectl`.
-*   The K8s roles are in `references/k8s_readonly_role.yaml`.
-
-## 3. Suggesting Commands
+## 2. Suggesting Commands
 
 When the user asks for a command:
 
-*   **GCP:** Use `safe_gcloud PROJECT_ID <gcloud commands>`.
-*   **Kubernetes:** Use `safe_kubectl CLUSTER_NAME -- <kubectl commands>`.
+*   **GCP:** Use `safe_gcloud PROJECT_ID <gcloud commands>` for read-only commands.
+*   **Kubernetes:** No read-only `kubectl` wrapper script is bundled yet (planned for a future release using short-lived impersonation instead of static kubeconfig tokens); provide standard `kubectl` commands with a risk assessment block and remind the user they run with their own credentials.
 *   **Risk Assessment:** ALWAYS include a risk assessment block. See `references/risk_assessment.md`.
 *   **Write Operations:** For commands requiring write access, provide the standard `gcloud` or `kubectl` command and warn the user to run it with their own credentials, noting the risks.
 
@@ -68,20 +52,17 @@ When the user asks for a command:
 safe_gcloud my-project container clusters list
 ```
 
-**Example `safe_kubectl`:**
+**Example `kubectl`:**
 
 ```bash
 # 🎬 List pods in the default namespace
-# ⚠️ Risk: ⚪ NONE: This is a read-only operation.
-safe_kubectl my-cluster -- get pods -n default
+# ⚠️ Risk: ⚪ NONE: This is a read-only operation (runs with your own kubectl credentials).
+kubectl get pods -n default
 ```
 
 ## Bundled Resources
 
 *   `scripts/setup_safe_sre_investigator.sh`: GCP setup.
 *   `scripts/safe_gcloud_wrapper.sh`: Template for `~/bin/safe_gcloud`.
-*   `scripts/setup_safe_kubectl.sh`: Kubernetes setup.
-*   `scripts/safe_kubectl_wrapper.sh`: Template for `~/bin/safe_kubectl`.
 *   `references/iam_roles.md`: GCP IAM roles.
-*   `references/k8s_readonly_role.yaml`: Kubernetes ClusterRole definition.
 *   `references/risk_assessment.md`: Risk assessment format.

@@ -1,5 +1,6 @@
 # CHANGELOG
 
+*   **1.0.9:** Removed stale references to nonexistent `safe_kubectl` scripts (`setup_safe_kubectl.sh`, `safe_kubectl_wrapper.sh`) and `references/k8s_readonly_role.yaml` from `SKILL.md`; clarified that `kubectl` commands should use standard `kubectl` with explicit risk assessments until a read-only Kubernetes wrapper is bundled.
 *   **1.0.8:** Simplified wrapper templating to use an explicit `PROJECT_ID="change-me"` pattern for better AI/human readability. Removed colloquialisms from setup script output.
 *   **1.0.7:** Hardcoded `PROJECT_ID` into the generated `safe_gcloud` wrapper script. Moved changelog out of `SKILL.md` to reduce context bloat.
 *   **1.0.6:** Replaced downloaded service account keys with secure service account impersonation to comply with common org policies.

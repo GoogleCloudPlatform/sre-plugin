@@ -3,7 +3,7 @@ name: gcp-setup
 description: 🐉 Initial Google Cloud environment verification and authentication setup. Use when starting a new session to ensure correct identities across gcloud, ADC, and kubectl.
 metadata:
   author: Google
-  version: 0.0.2
+  version: 0.0.3
 ---
 
 # GCP Environment Setup
@@ -25,6 +25,6 @@ Use this skill to verify and harmonize your GCP identities at the start of an in
 
 ## Safe Mode Support
 
-If `SAFE_MODE="enabled"` is found in the environment or `.env` file, you MUST activate the `safe-sre-investigator` skill immediately after verifying the initial setup. This ensures all subsequent operations use read-only/non-mutating service accounts.
+If `SAFE_MODE="enabled"` is found in the environment or `.env` file, you MUST activate the `safe-sre-investigator` skill immediately after verifying the initial setup. This ensures read-only `gcloud` operations use the read-only GCP service account (`safe_gcloud`) and all suggested `gcloud`/`kubectl` commands include risk assessments.
 
-Note that the `SAFE_MODE` might impact kubectl authorization via RBAC. 
+Note that no read-only `kubectl` wrapper is bundled yet, so `kubectl` commands still run with your own kubeconfig credentials and RBAC permissions.

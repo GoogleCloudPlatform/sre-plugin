@@ -51,7 +51,7 @@ You also need `python` and `uv` installed.
 - **`gcp-playbooks`**: Follows established SRE playbooks for GCP/GKE investigations, including infrastructure discovery and common mitigation steps.
 - **`gcp-mcp-setup`**: Automates enabling services, Google Managed MCP (OneMCP) servers, generating API keys, and configuring the MCP settings file for your CLI harness (Antigravity, Copilot, or Gemini).
 - **`gcp-slo-management`**: Discover Monitoring Services, list existing SLOs, or create new SLOs (Availability/Latency) via the REST API.
-- **`safe-sre-investigator`**: Sets up and uses read-only Service Accounts for GCP and Kubernetes investigations using the principle of least privilege, with risk assessments for suggested commands.
+- **`safe-sre-investigator`**: Sets up and uses read-only Service Accounts for GCP investigations using the principle of least privilege, with risk assessments for suggested `gcloud`/`kubectl` commands.
 - **`postmortem-generator`**: Creates a structured PostMortem given enough context about a resolved incident/outage.
 - **`postmortem-aggregator`**: Aggregates and crunches data from multiple PostMortem files in a folder to maintain a consolidated `POMO_AGGREGATED.md` report.
 
