@@ -23,16 +23,16 @@ from check_skills_frontmatter import check_skill_frontmatter
 
 
 class TestCheckSkillsFrontmatter(unittest.TestCase):
-    def _write_skill(self, tmpdir, folder_name, content):
-        skill_dir = Path(tmpdir) / folder_name
-        skill_dir.mkdir(parents=True, exist_ok=True)
-        skill_md = skill_dir / "SKILL.md"
-        skill_md.write_text(content, encoding="utf-8")
-        return skill_md
+  def _write_skill(self, tmpdir, folder_name, content):
+    skill_dir = Path(tmpdir) / folder_name
+    skill_dir.mkdir(parents=True, exist_ok=True)
+    skill_md = skill_dir / "SKILL.md"
+    skill_md.write_text(content, encoding="utf-8")
+    return skill_md
 
-    def test_valid_skill_passes(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            skill_md = self._write_skill(
+  def test_valid_skill_passes(self):
+    with tempfile.TemporaryDirectory() as tmpdir:
+      skill_md = self._write_skill(
                 tmpdir,
                 "generic-mitigations",
                 "---\n"
@@ -44,13 +44,13 @@ class TestCheckSkillsFrontmatter(unittest.TestCase):
                 "  status: published\n"
                 "---\n# Body\n",
             )
-            errors, warnings = check_skill_frontmatter(skill_md)
-            self.assertEqual(errors, [])
-            self.assertEqual(warnings, [])
+      errors, warnings = check_skill_frontmatter(skill_md)
+      self.assertEqual(errors, [])
+      self.assertEqual(warnings, [])
 
-    def test_unquoted_bracket_in_name_fails_yaml(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            skill_md = self._write_skill(
+  def test_unquoted_bracket_in_name_fails_yaml(self):
+    with tempfile.TemporaryDirectory() as tmpdir:
+      skill_md = self._write_skill(
                 tmpdir,
                 "postmortem-generator",
                 "---\n"
@@ -58,12 +58,12 @@ class TestCheckSkillsFrontmatter(unittest.TestCase):
                 "description: 🐉 [SRE] Creates a PostMortem.\n"
                 "---\n# Body\n",
             )
-            errors, _ = check_skill_frontmatter(skill_md)
-            self.assertTrue(any("YAML Parsing Error" in e for e in errors), errors)
+      errors, _ = check_skill_frontmatter(skill_md)
+      self.assertTrue(any("YAML Parsing Error" in e for e in errors), errors)
 
-    def test_unquoted_markdown_link_in_author_fails_yaml(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            skill_md = self._write_skill(
+  def test_unquoted_markdown_link_in_author_fails_yaml(self):
+    with tempfile.TemporaryDirectory() as tmpdir:
+      skill_md = self._write_skill(
                 tmpdir,
                 "generic-mitigations",
                 "---\n"
@@ -74,12 +74,12 @@ class TestCheckSkillsFrontmatter(unittest.TestCase):
                 "  version: 0.0.1\n"
                 "---\n# Body\n",
             )
-            errors, _ = check_skill_frontmatter(skill_md)
-            self.assertTrue(any("YAML Parsing Error" in e for e in errors), errors)
+      errors, _ = check_skill_frontmatter(skill_md)
+      self.assertTrue(any("YAML Parsing Error" in e for e in errors), errors)
 
-    def test_unquoted_colon_in_description_fails_yaml(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            skill_md = self._write_skill(
+  def test_unquoted_colon_in_description_fails_yaml(self):
+    with tempfile.TemporaryDirectory() as tmpdir:
+      skill_md = self._write_skill(
                 tmpdir,
                 "my-skill",
                 "---\n"
@@ -87,12 +87,12 @@ class TestCheckSkillsFrontmatter(unittest.TestCase):
                 "description: 🐉 SRE: Investigate production incidents.\n"
                 "---\n# Body\n",
             )
-            errors, _ = check_skill_frontmatter(skill_md)
-            self.assertTrue(any("YAML Parsing Error" in e for e in errors), errors)
+      errors, _ = check_skill_frontmatter(skill_md)
+      self.assertTrue(any("YAML Parsing Error" in e for e in errors), errors)
 
-    def test_list_in_metadata_author_fails(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            skill_md = self._write_skill(
+  def test_list_in_metadata_author_fails(self):
+    with tempfile.TemporaryDirectory() as tmpdir:
+      skill_md = self._write_skill(
                 tmpdir,
                 "generic-mitigations",
                 "---\n"
@@ -103,15 +103,15 @@ class TestCheckSkillsFrontmatter(unittest.TestCase):
                 "  version: 0.0.1\n"
                 "---\n# Body\n",
             )
-            errors, _ = check_skill_frontmatter(skill_md)
-            self.assertTrue(
+      errors, _ = check_skill_frontmatter(skill_md)
+      self.assertTrue(
                 any("author" in e.lower() and "string" in e.lower() for e in errors),
                 f"Expected error for list in metadata.author, got: {errors}",
             )
 
-    def test_quoted_sre_in_name_fails_format(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            skill_md = self._write_skill(
+  def test_quoted_sre_in_name_fails_format(self):
+    with tempfile.TemporaryDirectory() as tmpdir:
+      skill_md = self._write_skill(
                 tmpdir,
                 "postmortem-aggregator",
                 "---\n"
@@ -122,15 +122,15 @@ class TestCheckSkillsFrontmatter(unittest.TestCase):
                 "  version: 0.0.1\n"
                 "---\n# Body\n",
             )
-            errors, _ = check_skill_frontmatter(skill_md)
-            self.assertTrue(
+      errors, _ = check_skill_frontmatter(skill_md)
+      self.assertTrue(
                 any("Invalid name format" in e for e in errors),
                 f"Expected Invalid name format error, got: {errors}",
             )
 
-    def test_redundant_sre_bracket_in_description_fails(self):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            skill_md = self._write_skill(
+  def test_redundant_sre_bracket_in_description_fails(self):
+    with tempfile.TemporaryDirectory() as tmpdir:
+      skill_md = self._write_skill(
                 tmpdir,
                 "postmortem-aggregator",
                 "---\n"
@@ -141,13 +141,35 @@ class TestCheckSkillsFrontmatter(unittest.TestCase):
                 "  version: 0.0.1\n"
                 "---\n# Body\n",
             )
-            errors, _ = check_skill_frontmatter(skill_md)
-            self.assertTrue(
+      errors, _ = check_skill_frontmatter(skill_md)
+      self.assertTrue(
                 any("[SRE]" in e for e in errors),
                 f"Expected error for redundant [SRE] tag in description, got: {errors}",
             )
 
+  def test_legacy_eval_md_fails(self):
+    with tempfile.TemporaryDirectory() as tmpdir:
+      skill_md = self._write_skill(
+          tmpdir,
+          "gcp-mcp-setup",
+          "---\n"
+          "name: gcp-mcp-setup\n"
+          "description: 🐉 Set up Google Managed MCP servers.\n"
+          "metadata:\n"
+          "  author: Riccardo\n"
+          "  version: 0.0.10\n"
+          "  status: published\n"
+          "---\n# Body\n",
+      )
+      (skill_md.parent / "EVAL.md").write_text(
+          "# Legacy eval\n", encoding="utf-8"
+      )
+      errors, _ = check_skill_frontmatter(skill_md)
+      self.assertTrue(
+          any("Legacy 'EVAL.md'" in e for e in errors),
+          f"Expected error for legacy EVAL.md, got: {errors}",
+      )
+
 
 if __name__ == "__main__":
     unittest.main()
-

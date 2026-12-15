@@ -1,4 +1,3 @@
-
 # Copyright 2026 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,119 +26,130 @@ def validate_name_format(name):
     return re.fullmatch(r'[a-z0-9-]+', str(name)) is not None
 
 def check_skill_frontmatter(file_path, verbose=False):
-    errors = []
-    warnings = []
+  errors = []
+  warnings = []
+  try:
+    with open(file_path, 'r', encoding='utf-8') as f:
+      content = f.read()
+
+    match = re.search(r'^---\s*\n(.*?)\n---\s*\n', content, re.DOTALL)
+    if not match:
+      return ["No valid YAML frontmatter found (missing --- markers)"], []
+
+    frontmatter_raw = match.group(1)
     try:
-        with open(file_path, 'r', encoding='utf-8') as f:
-            content = f.read()
-            
-        match = re.search(r'^---\s*\n(.*?)\n---\s*\n', content, re.DOTALL)
-        if not match:
-            return ["No valid YAML frontmatter found (missing --- markers)"], []
-        
-        frontmatter_raw = match.group(1)
-        try:
-            data = yaml.safe_load(frontmatter_raw)
-        except yaml.YAMLError as ye:
-            return [f"YAML Parsing Error: {str(ye)}"], []
-        
-        if not data:
-            return ["Frontmatter is empty or invalid YAML"], []
+      data = yaml.safe_load(frontmatter_raw)
+    except yaml.YAMLError as ye:
+      return [f"YAML Parsing Error: {str(ye)}"], []
 
-        # MANDATORY (Error)
-        mandatory_fields = ['name', 'description']
-        for field in mandatory_fields:
-            if field not in data:
-                errors.append(f"Missing mandatory field: '{field}'")
-            elif not isinstance(data[field], str):
-                errors.append(f"Field '{field}' must be a string, got {type(data[field]).__name__} (quote values starting with '[')")
-        
+    if not data:
+      return ["Frontmatter is empty or invalid YAML"], []
+
+      # MANDATORY (Error)
+    mandatory_fields = ['name', 'description']
+    for field in mandatory_fields:
+      if field not in data:
+        errors.append(f"Missing mandatory field: '{field}'")
+      elif not isinstance(data[field], str):
+        errors.append(f"Field '{field}' must be a string, got {type(data[field]).__name__} (quote values starting with '[')")
+
         # SHOULD (Warning)
-        if 'metadata' not in data:
-            warnings.append("Missing field: 'metadata' (SHOULD have it)")
+    if 'metadata' not in data:
+      warnings.append("Missing field: 'metadata' (SHOULD have it)")
+    else:
+      metadata = data['metadata']
+      if not isinstance(metadata, dict):
+        errors.append("'metadata' should be a dictionary")
+      else:
+        if 'author' not in metadata:
+          warnings.append("Missing field in metadata: 'author' (SHOULD have it)")
+        elif not isinstance(metadata['author'], str):
+          errors.append(f"Field 'metadata.author' must be a string, got {type(metadata['author']).__name__} (quote values starting with '[')")
+        if 'version' not in metadata:
+          warnings.append("Missing field in metadata: 'version' (SHOULD have it)")
         else:
-            metadata = data['metadata']
-            if not isinstance(metadata, dict):
-                errors.append("'metadata' should be a dictionary")
-            else:
-                if 'author' not in metadata:
-                    warnings.append("Missing field in metadata: 'author' (SHOULD have it)")
-                elif not isinstance(metadata['author'], str):
-                    errors.append(f"Field 'metadata.author' must be a string, got {type(metadata['author']).__name__} (quote values starting with '[')")
-                if 'version' not in metadata:
-                    warnings.append("Missing field in metadata: 'version' (SHOULD have it)")
-                else:
-                    if isinstance(metadata['version'], (list, dict)) or not validate_semantic_version(metadata['version']):
-                        errors.append(f"Invalid version format: '{metadata['version']}'. Use semantic versioning (e.g., 0.0.1)")
+          if isinstance(metadata['version'], (list, dict)) or not validate_semantic_version(metadata['version']):
+            errors.append(f"Invalid version format: '{metadata['version']}'. Use semantic versioning (e.g., 0.0.1)")
 
-                # OPTIONAL (Warning if --verbose)
-                if 'status' not in metadata:
-                    if verbose:
-                        warnings.append("Missing field in metadata: 'status' (optional)")
-                else:
-                    status = metadata['status']
-                    allowed_statuses = ['draft', 'needs-review', 'published']
-                    if status not in allowed_statuses:
-                        errors.append(f"Invalid status: '{status}'. Allowed: {', '.join(allowed_statuses)}")
+            # OPTIONAL (Warning if --verbose)
+        if 'status' not in metadata:
+          if verbose:
+            warnings.append("Missing field in metadata: 'status' (optional)")
+        else:
+          status = metadata['status']
+          allowed_statuses = ['draft', 'needs-review', 'published']
+          if status not in allowed_statuses:
+            errors.append(f"Invalid status: '{status}'. Allowed: {', '.join(allowed_statuses)}")
 
         # Validate 'name' format and consistency
-        if 'name' in data and isinstance(data['name'], str):
-            name = data['name']
-            if not validate_name_format(name):
-                errors.append(f"Invalid name format: '{name}'. Use dashes, no spaces, lowercase.")
-            
-            if str(name).lower().endswith('copy') or str(name).lower().endswith('-copy'):
-                errors.append(f"Skill name '{name}' ends with 'copy'. Please reconcile with original and remove 'copy' suffix.")
-            
-            folder_path = Path(file_path).parent
-            folder_name = folder_path.name
+    if 'name' in data and isinstance(data['name'], str):
+      name = data['name']
+      if not validate_name_format(name):
+        errors.append(f"Invalid name format: '{name}'. Use dashes, no spaces, lowercase.")
 
-            is_copy = folder_name.lower().endswith('copy') or folder_name.lower().endswith('-copy')
+      if str(name).lower().endswith('copy') or str(name).lower().endswith('-copy'):
+        errors.append(f"Skill name '{name}' ends with 'copy'. Please reconcile with original and remove 'copy' suffix.")
 
-            if name != folder_name and not is_copy:
-                errors.append(f"Skill name '{name}' does not match folder name '{folder_name}'")
-            
-            if not validate_name_format(folder_name):
-                errors.append(f"Invalid folder name format: '{folder_name}'. Use dashes, no spaces, lowercase (no underscores).")
-            
-            if is_copy:
-                errors.append(f"Folder name '{folder_name}' ends with 'copy'. Please ASK OWNER to reconcile with original and rename folder.")
+      folder_path = Path(file_path).parent
+      folder_name = folder_path.name
+
+      is_copy = folder_name.lower().endswith('copy') or folder_name.lower().endswith('-copy')
+
+      if name != folder_name and not is_copy:
+        errors.append(f"Skill name '{name}' does not match folder name '{folder_name}'")
+
+      if not validate_name_format(folder_name):
+        errors.append(f"Invalid folder name format: '{folder_name}'. Use dashes, no spaces, lowercase (no underscores).")
+
+      if is_copy:
+        errors.append(f"Folder name '{folder_name}' ends with 'copy'. Please ASK OWNER to reconcile with original and rename folder.")
 
         # Validate 'description' starts with dragon and does not use redundant [SRE] tag
-        if 'description' in data:
-            description = str(data['description']).strip()
-            if not description.startswith('🐉'):
-                errors.append("Description must start with the dragon emoji '🐉'")
-            if '[sre]' in description.lower():
-                errors.append("Description must not contain redundant '[SRE]' tag; use only the dragon emoji '🐉 ' prefix")
+    if 'description' in data:
+      description = str(data['description']).strip()
+      if not description.startswith('🐉'):
+        errors.append("Description must start with the dragon emoji '🐉'")
+      if '[sre]' in description.lower():
+        errors.append("Description must not contain redundant '[SRE]' tag; use only the dragon emoji '🐉 ' prefix")
 
         # Validate Anthropic tool name limits: length <= 64, no reserved words
-        if 'name' in data:
-            name_str = str(data['name'])
-            if len(name_str) > 64:
-                errors.append(f"Skill name '{name_str}' exceeds Anthropic limit of 64 characters (current length: {len(name_str)})")
-            
-            reserved_words = ['anthropic', 'claude']
-            for rw in reserved_words:
-                if rw in name_str.lower():
-                    errors.append(f"Skill name '{name_str}' contains Anthropic reserved word '{rw}'")
+    if 'name' in data:
+      name_str = str(data['name'])
+      if len(name_str) > 64:
+        errors.append(f"Skill name '{name_str}' exceeds Anthropic limit of 64 characters (current length: {len(name_str)})")
+
+      reserved_words = ['anthropic', 'claude']
+      for rw in reserved_words:
+        if rw in name_str.lower():
+          errors.append(f"Skill name '{name_str}' contains Anthropic reserved word '{rw}'")
 
         # Validate Anthropic tool description limit: length <= 1024
-        if 'description' in data:
-            description_str = str(data['description'])
-            if len(description_str) > 1024:
-                errors.append(f"Skill description exceeds Anthropic limit of 1024 characters (current length: {len(description_str)})")
+    if 'description' in data:
+      description_str = str(data['description'])
+      if len(description_str) > 1024:
+        errors.append(f"Skill description exceeds Anthropic limit of 1024 characters (current length: {len(description_str)})")
 
         # Validate SKILL.md line count: <= 500 lines
-        lines = content.splitlines()
-        line_count = len(lines)
-        if line_count > 500:
-            errors.append(f"SKILL.md file length exceeds Anthropic recommendation of 500 lines (current lines: {line_count})")
+    lines = content.splitlines()
+    line_count = len(lines)
+    if line_count > 500:
+      errors.append(
+          "SKILL.md file length exceeds Anthropic recommendation of 500 lines"
+          f" (current lines: {line_count})"
+      )
 
-    except Exception as e:
-        errors.append(f"Unexpected error: {str(e)}")
-    
-    return errors, warnings
+    # Disallow legacy EVAL.md files in skill directories
+    legacy_eval_md = Path(file_path).parent / "EVAL.md"
+    if legacy_eval_md.exists():
+      errors.append(
+          "Legacy 'EVAL.md' found in skill directory; remove 'EVAL.md' (skill"
+          " evaluations are maintained outside skill folders)"
+      )
+
+  except Exception as e:
+    errors.append(f"Unexpected error: {str(e)}")
+
+  return errors, warnings
 
 def find_skill_files(search_dirs):
     skill_files = []

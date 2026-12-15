@@ -1,6 +1,12 @@
 ---
 name: gcp-mcp-setup
-description: 🐉 Use when the user wants to set up Google Managed MCP (OneMCP) servers for their CLI environment. Automates enabling services, MCP servers, generating API keys, and configuring the MCP settings file for the active harness (Gemini, Antigravity, or Copilot CLI).
+description: >-
+  🐉 Use when the user wants to set up Google Managed MCP (OneMCP) servers for
+  their CLI environment. Automates enabling services, MCP servers, generating
+  API keys, and configuring the MCP settings file for the active harness
+  (Gemini, Antigravity, or Copilot CLI). Don't use for routine operational
+  queries (such as fetching logs, alerts, or listing GKE/Cloud Run resources)
+  when MCP servers are already configured.
 metadata:
   author: Riccardo
   version: 0.0.10

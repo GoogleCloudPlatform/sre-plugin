@@ -5,7 +5,6 @@ Every skill should have this structure:
 ```bash
 my-skill-name/
 ├── CHANGELOG.md
-├── EVAL.md
 ├── references/                 # Skill references if needed
 ├── scripts/                    # Scripts, preferebly in Python or Shell for super simple things (let's not explode languages complexity).
 │   ├── python_script.py        # Python script for more complex things 
@@ -45,6 +44,6 @@ To ensure compatibility with Anthropic's tool-use limits and best practices (see
 
 Aligned to version number in `SKILL.md`
 
-## EVAL.md
+## Evaluations
 
-The idea is to have an array of couple INPUT_PROMPT, EXPECTED_OUTPUT with LLM-as-judge.
+Do not place `EVAL.md` files inside skill directories; skill evaluations are maintained externally.

@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.26] - 2026-12-14
 
 ### Added
 
@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   (`assets/logo.svg`) and enriched `plugin.json` with `displayName`, `logo`,
   `keywords`, and `suggestedPrompts` for the external Antigravity Plugin
   Marketplace.
+
+### Changed
+
+- **Eval Migration (`gcp-mcp-setup`, `gcp-playbooks`)**: Replaced legacy `EVAL.md` files with structured protobuf evaluation suites covering all supported OneMCP harnesses (`gemini`, `antigravity`, `copilot`), ADC identity troubleshooting, infrastructure discovery, and Cloud Run/GKE mitigation playbooks.
+- **Skill Structure Guard (`test/check_skills_frontmatter.py`)**: Added deterministic validation rejecting legacy `EVAL.md` files in skill directories (with unit test coverage in `test/test_check_skills_frontmatter.py`) and updated `docs/SKILLS-STANDARDS.md` accordingly.
 
 ## [0.1.25] - 2026-12-02
 

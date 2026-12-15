@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "sre",
   "displayName": "Google Cloud SRE",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "description": "Site Reliability Engineering skills for Google Cloud: incident investigation, SLO management, Cloud Monitoring graphs, log auditing, and postmortems.",
   "logo": "assets/logo.svg",
   "author": {
