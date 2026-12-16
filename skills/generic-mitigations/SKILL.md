@@ -3,7 +3,7 @@ name: generic-mitigations
 description: 🐉 Guidance on utilizing generic mitigations for rapid incident response.
 metadata:
   author: "[Ramón Medrano Llamas](https://github.com/rmedranollamas)"
-  version: 0.0.1
+  version: 0.1.1
   status: published
 ---
 
@@ -55,5 +55,5 @@ have exercised.*
 
 ## References
 
-- **Generic Mitigations: A Philosophy of Duct-Tape Outage Resolution** by Jennifer Mace: [Google SRE Classroom](https://sre.google/classroom/generic-mitigations/)
+- **Generic Mitigations: A Philosophy of Duct-Tape Outage Resolution** by Jennifer Mace: [O'Reilly](https://www.oreilly.com/content/generic-mitigations/)
 - **How Google SREs Use Gemini CLI to Solve Real-World Outages** by Ramón Medrano Llamas and Riccardo Carlesso: [Google Cloud Blog](https://cloud.google.com/blog/topics/developers-practitioners/how-google-sres-use-gemini-cli-to-solve-real-world-outages?e=48754805)
