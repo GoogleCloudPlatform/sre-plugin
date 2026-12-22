@@ -146,6 +146,27 @@ def check_skill_frontmatter(file_path, verbose=False):
           " evaluations are maintained outside skill folders)"
       )
 
+    # Warn (non-blocking) if a sibling CHANGELOG.md exists without metadata.version
+    metadata_val = data.get("metadata")
+    if isinstance(metadata_val, dict) and "version" in metadata_val:
+      version_str = str(metadata_val["version"])
+      changelog_path = Path(file_path).parent / "CHANGELOG.md"
+      if (
+          not isinstance(metadata_val["version"], (list, dict))
+          and validate_semantic_version(version_str)
+          and changelog_path.exists()
+      ):
+        changelog_text = changelog_path.read_text(encoding="utf-8")
+        ver_pattern = re.compile(
+            rf"(?m)^(?:#{{1,6}}|[-*])\s+\*{{0,2}}\[?[vV]?{re.escape(version_str)}(?![0-9A-Za-z._/-])"
+        )
+        if not ver_pattern.search(changelog_text):
+          warnings.append(
+              f"Skill metadata.version '{version_str}' is not mentioned in"
+              " CHANGELOG.md (keep skill CHANGELOG.md in sync when bumping"
+              " versions)"
+          )
+
   except Exception as e:
     errors.append(f"Unexpected error: {str(e)}")
 

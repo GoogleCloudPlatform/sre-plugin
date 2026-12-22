@@ -170,6 +170,116 @@ class TestCheckSkillsFrontmatter(unittest.TestCase):
           f"Expected error for legacy EVAL.md, got: {errors}",
       )
 
+  def test_missing_version_in_changelog_emits_warning_not_error(self):
+    with tempfile.TemporaryDirectory() as tmpdir:
+      skill_md = self._write_skill(
+          tmpdir,
+          "gcp-setup",
+          "---\n"
+          "name: gcp-setup\n"
+          "description: 🐉 Verify GCP setup.\n"
+          "metadata:\n"
+          "  author: Google\n"
+          "  version: 0.0.3\n"
+          "---\n# Body\n",
+      )
+      (skill_md.parent / "CHANGELOG.md").write_text(
+          "# Changelog\n\n## [0.0.2] - 2026-04-13\n- Older entry.\n",
+          encoding="utf-8",
+      )
+      errors, warnings = check_skill_frontmatter(skill_md)
+      self.assertEqual(errors, [])
+      self.assertTrue(
+          any("0.0.3" in w and "CHANGELOG.md" in w for w in warnings),
+          f"Expected CHANGELOG version warning, got: {warnings}",
+      )
+
+  def test_matching_version_in_changelog_no_warning(self):
+    for heading in (
+        "## [0.0.3] - 2026-12-15",
+        "* **0.0.3:** Release",
+        "*   **0.0.3:** Release with multiple spaces",
+        "### v0.0.3",
+    ):
+      with self.subTest(
+          heading=heading
+      ), tempfile.TemporaryDirectory() as tmpdir:
+        skill_md = self._write_skill(
+            tmpdir,
+            "gcp-setup",
+            "---\n"
+            "name: gcp-setup\n"
+            "description: 🐉 Verify GCP setup.\n"
+            "metadata:\n"
+            "  author: Google\n"
+            "  version: 0.0.3\n"
+            "---\n# Body\n",
+        )
+        (skill_md.parent / "CHANGELOG.md").write_text(
+            f"# Changelog\n\n{heading}\n- Updated.\n",
+            encoding="utf-8",
+        )
+        errors, warnings = check_skill_frontmatter(skill_md)
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+
+  def test_version_substring_in_changelog_still_warns(self):
+    with tempfile.TemporaryDirectory() as tmpdir:
+      skill_md = self._write_skill(
+          tmpdir,
+          "gcp-setup",
+          "---\n"
+          "name: gcp-setup\n"
+          "description: 🐉 Verify GCP setup.\n"
+          "metadata:\n"
+          "  author: Google\n"
+          "  version: 0.0.3\n"
+          "---\n# Body\n",
+      )
+      (skill_md.parent / "CHANGELOG.md").write_text(
+          "# Changelog\n\n## [0.0.30] - 2026-12-15\n- Different version.\n",
+          encoding="utf-8",
+      )
+      errors, warnings = check_skill_frontmatter(skill_md)
+      self.assertEqual(errors, [])
+      self.assertTrue(
+          any("0.0.3" in w and "CHANGELOG.md" in w for w in warnings),
+          "Expected warning for substring-only version 0.0.30, got:"
+          f" {warnings}",
+      )
+
+  def test_keepachangelog_url_does_not_mask_missing_version(self):
+    """Ensures Keep-a-Changelog boilerplate URLs do not mask version drift."""
+    for version in ("1.0.0", "1.1.0"):
+      with (
+          self.subTest(version=version),
+          tempfile.TemporaryDirectory() as tmpdir,
+      ):
+        skill_md = self._write_skill(
+            tmpdir,
+            "cloud-logging",
+            "---\n"
+            "name: cloud-logging\n"
+            "description: 🐉 Query Cloud Logging.\n"
+            "metadata:\n"
+            "  author: Google\n"
+            f"  version: {version}\n"
+            "---\n# Body\n",
+        )
+        (skill_md.parent / "CHANGELOG.md").write_text(
+            "# Changelog\n\n"
+            "Based on [Keep a Changelog]"
+            f"(https://keepachangelog.com/en/{version}/).\n\n"
+            "## [0.3.0] - 2026-04-08\n- Earlier release.\n",
+            encoding="utf-8",
+        )
+        errors, warnings = check_skill_frontmatter(skill_md)
+        self.assertEqual(errors, [])
+        self.assertTrue(
+            any(version in w and "CHANGELOG.md" in w for w in warnings),
+            f"Expected warning when {version} appears only in URL: {warnings}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
