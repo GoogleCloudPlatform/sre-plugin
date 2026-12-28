@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import shutil
 import subprocess
 import sys
 import os
@@ -33,7 +34,8 @@ if sys.stderr.encoding.lower() != 'utf-8':
 
 
 def run_command(command, check=True):
-    result = subprocess.run(command, text=True, encoding='utf-8', capture_output=True, shell=(sys.platform == "win32"))
+    resolved = [shutil.which(command[0]) or command[0], *command[1:]]
+    result = subprocess.run(resolved, text=True, encoding='utf-8', capture_output=True)
     if check and result.returncode != 0:
         print(f"Command failed with error: {result.stderr}", file=sys.stderr)
         sys.exit(result.returncode)

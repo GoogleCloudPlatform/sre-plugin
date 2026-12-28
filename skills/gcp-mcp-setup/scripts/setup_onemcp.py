@@ -29,6 +29,7 @@ Defaults to gemini+antigravity when omitted.
 """
 
 import argparse
+import shutil
 import subprocess
 import json
 import os
@@ -47,7 +48,8 @@ if sys.stderr.encoding.lower() != 'utf-8':
 
 def run_command(command, check=True):
     print(f"Running: {' '.join(command)}")
-    result = subprocess.run(command, text=True, encoding='utf-8', capture_output=True, shell=(sys.platform == "win32"))
+    resolved = [shutil.which(command[0]) or command[0], *command[1:]]
+    result = subprocess.run(resolved, text=True, encoding='utf-8', capture_output=True)
     if check and result.returncode != 0:
         print(f"Command failed with error: {result.stderr}", file=sys.stderr)
         sys.exit(result.returncode)
