@@ -31,6 +31,11 @@ if [ -z "${PROJECT_ID}" ]; then
   exit 1
 fi
 
+if [[ ! "${PROJECT_ID}" =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ ]]; then
+  echo "Error: Invalid GCP Project ID: ${PROJECT_ID}" >&2
+  exit 1
+fi
+
 SA_EMAIL="safe-sre-investigator@${PROJECT_ID}.iam.gserviceaccount.com"
 
 # Check if called with no gcloud commands, if so, just print info
@@ -40,6 +45,21 @@ if [ $# -eq 0 ]; then
     echo "Example: safe_gcloud compute instances list"
     exit 0
 fi
+
+# Prevent callers from overriding impersonation or project pinning via last-flag-wins.
+for arg in "$@"; do
+  case "${arg}" in
+    --impersonate-service-account|--impersonate-service-account=*|\
+    --no-impersonate-service-account|\
+    --project|--project=*|\
+    --account|--account=*|\
+    --configuration|--configuration=*|\
+    --credential-file-override|--credential-file-override=*)
+      echo "Error: Flag '${arg}' is not allowed in safe_gcloud." >&2
+      exit 1
+      ;;
+  esac
+done
 
 # Run the gcloud command using Service Account Impersonation
 gcloud --impersonate-service-account="${SA_EMAIL}" --project="${PROJECT_ID}" "$@"

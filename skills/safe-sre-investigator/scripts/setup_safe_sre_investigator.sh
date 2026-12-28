@@ -24,10 +24,19 @@ if [ -z "$1" ]; then
 fi
 
 PROJECT_ID="$1"
+if [[ ! "${PROJECT_ID}" =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ ]]; then
+  echo "Error: Invalid GCP Project ID: ${PROJECT_ID}" >&2
+  exit 1
+fi
 SA_EMAIL="safe-sre-investigator@${PROJECT_ID}.iam.gserviceaccount.com"
 KEY_FILE="${HOME}/.config/gcloud/safe-sre-investigator-${PROJECT_ID}-key.json"
 WRAPPER_DIR="${HOME}/bin"
 WRAPPER_PATH="${WRAPPER_DIR}/safe_gcloud"
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "${TMP_DIR}"' EXIT
+SA_ERROR_LOG="${TMP_DIR}/sa_error.log"
+IAM_ERROR_LOG="${TMP_DIR}/iam_error.log"
+IAM_ERROR2_LOG="${TMP_DIR}/iam_error2.log"
 
 # Determine the path to the template in the skill directory early
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -61,7 +70,7 @@ if ! gcloud config get-value project > /dev/null 2>&1; then
     echo "🤔 gcloud not initialized. Please run: gcloud init"
     exit 1
 fi
-gcloud config set project ${PROJECT_ID} > /dev/null
+gcloud config set project "${PROJECT_ID}" > /dev/null
 
 # 1. Create Service Account if it doesn't exist
 if ! ${SUDO_GCLOUD} iam service-accounts describe "${SA_EMAIL}" --project "${PROJECT_ID}" > /dev/null 2>&1; then
@@ -69,7 +78,7 @@ if ! ${SUDO_GCLOUD} iam service-accounts describe "${SA_EMAIL}" --project "${PRO
   if ! ${SUDO_GCLOUD} iam service-accounts create safe-sre-investigator \
     --display-name="Safe SRE Investigator" \
     --description="Read-only access for SRE investigations" \
-    --project "${PROJECT_ID}" 2>/tmp/sa_error.log; then
+    --project "${PROJECT_ID}" 2>"${SA_ERROR_LOG}"; then
       echo "❌ Permission Denied: You do not have the required permissions to create it as you don't have powers."
       echo "Here are two possibilities:"
       echo "1. Ask your admin to temporarily give you 'resourcemanager.projectIamAdmin' (maybe expiring in 1 hour)."
@@ -89,8 +98,8 @@ for role in "${IAM_ROLES[@]}"; do
   if ! ${SUDO_GCLOUD} projects add-iam-policy-binding "${PROJECT_ID}" \
     --member="serviceAccount:${SA_EMAIL}" \
     --role="${role}" \
-    --condition=None > /dev/null 2> /tmp/iam_error.log; then
-      if grep -q "Policy update access denied" /tmp/iam_error.log || grep -q "PERMISSION_DENIED" /tmp/iam_error.log; then
+    --condition=None > /dev/null 2> "${IAM_ERROR_LOG}"; then
+      if grep -q "Policy update access denied" "${IAM_ERROR_LOG}" || grep -q "PERMISSION_DENIED" "${IAM_ERROR_LOG}"; then
         echo "❌ Permission Denied: You do not have the required permissions to assign roles as you don't have IAM powers (resourcemanager.projects.setIamPolicy)."
         echo "Here are two possibilities:"
         echo "1. Ask your admin to temporarily give you 'resourcemanager.projectIamAdmin' (maybe expiring in 1 hour)."
@@ -99,7 +108,7 @@ for role in "${IAM_ROLES[@]}"; do
         echo "   cat ${SKILL_DIR}/references/email_to_admin.md"
         exit 1
       else
-        cat /tmp/iam_error.log
+        cat "${IAM_ERROR_LOG}"
         exit 1
       fi
   fi
@@ -112,15 +121,15 @@ echo "🔐 Granting Impersonation rights to ${CURRENT_USER} on ${SA_EMAIL}..."
 if ! ${SUDO_GCLOUD} iam service-accounts add-iam-policy-binding "${SA_EMAIL}" \
   --member="user:${CURRENT_USER}" \
   --role="roles/iam.serviceAccountTokenCreator" \
-  --project="${PROJECT_ID}" > /dev/null 2> /tmp/iam_error2.log; then
-    if grep -q "Policy update access denied" /tmp/iam_error2.log || grep -q "PERMISSION_DENIED" /tmp/iam_error2.log; then
+  --project="${PROJECT_ID}" > /dev/null 2> "${IAM_ERROR2_LOG}"; then
+    if grep -q "Policy update access denied" "${IAM_ERROR2_LOG}" || grep -q "PERMISSION_DENIED" "${IAM_ERROR2_LOG}"; then
       echo "❌ Permission Denied: You do not have the required permissions to assign the impersonation role to yourself on the Service Account."
       echo "Give your Admin the commands to grant the roles for you."
       echo "👉 Please check the template email to your Admin:"
       echo "   cat ${SKILL_DIR}/references/email_to_admin.md"
       exit 1
     else
-      cat /tmp/iam_error2.log
+      cat "${IAM_ERROR2_LOG}"
       exit 1
     fi
 else
